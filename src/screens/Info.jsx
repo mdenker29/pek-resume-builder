@@ -43,7 +43,7 @@ export default function Info() {
 
   return (
     <form className="screen form" onSubmit={onSubmit} noValidate>
-      <PageHeader step="Step 2 of 5" title="Contact & education">
+      <PageHeader step="Step 2 of 6" title="Contact & education">
         Fields marked <span className="req">*</span> are required. This stays in your browser and is never sent to the AI. Watch the preview update as you type.
       </PageHeader>
 

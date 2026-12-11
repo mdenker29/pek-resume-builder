@@ -15,7 +15,7 @@ export default function PickTemplate() {
 
   return (
     <div className="screen">
-      <PageHeader step="Step 1 of 5" title="Choose a template">
+      <PageHeader step="Step 1 of 6" title="Choose a template">
         All three are one-page, single-column and readable by applicant tracking systems. You can switch any time without losing anything.
       </PageHeader>
       <div className="template-grid" role="radiogroup" aria-label="Resume templates">

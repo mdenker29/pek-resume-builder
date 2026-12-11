@@ -43,6 +43,7 @@ export function emptyResume() {
     sectionOrder: [],
     aiUsage: { date: '', calls: 0 },
     lastRoute: '/',
+    path: null, // 'blank' | 'build', chosen on the Choice screen
   };
 }
 

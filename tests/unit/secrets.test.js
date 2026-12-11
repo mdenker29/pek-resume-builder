@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { scanText } from '../../scripts/check-secrets.js';
 
 // Built at runtime so this test file itself never contains a key-shaped string.
@@ -23,6 +23,6 @@ describe('secret scanner', () => {
   });
   it('the key is never exposed to the browser bundle (no VITE_ prefix anywhere)', () => {
     const src = execSync('git ls-files --cached --others --exclude-standard src', { encoding: 'utf8' }).split('\n').filter(Boolean);
-    for (const f of src) expect(readFileSync(f, 'utf8')).not.toMatch(/VITE_GEMINI|import\.meta\.env\.GEMINI/);
+    for (const f of src.filter(existsSync)) expect(readFileSync(f, 'utf8')).not.toMatch(/VITE_GEMINI|import\.meta\.env\.GEMINI/);
   });
 });

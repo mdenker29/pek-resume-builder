@@ -1,3 +1,4 @@
+// Download page for both paths. mode "blank": header + education with empty labeled sections. mode "full": everything.
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useResume } from '../state/store.jsx';
@@ -11,24 +12,34 @@ import PageHeader from '../components/PageHeader.jsx';
 import PageFit from '../components/PageFit.jsx';
 import Icon from '../components/Icon.jsx';
 
-export default function BlankDownload() {
+export default function Download({ mode }) {
   const { resume, update } = useResume();
   const navigate = useNavigate();
   const [tipOpen, setTipOpen] = useState(false);
   const [fill, setFill] = useState(null);
   const onMeasure = useCallback((f) => setFill(f), []);
   const id = resume.templateId;
+  const blank = mode === 'blank';
+  const over = fill != null && fill > 1;
 
   return (
     <div className="screen">
-      <PageHeader step="Step 5 of 5" title="Your blank template"
+      <PageHeader step={blank ? 'Download' : 'Step 6 of 6'} title={blank ? 'Your blank template' : 'Review & download'}
         actions={<button type="button" className="btn btn-primary" onClick={() => setTipOpen(true)}><Icon name="download" /> Download PDF</button>}>
-        Header and education filled in; the other sections are labeled and empty. The gray "add your entries here" text won't appear in the PDF.
+        {blank
+          ? 'Header and education filled in; the other sections are labeled and empty. The gray "add your entries here" text won\'t appear in the PDF.'
+          : 'Switch templates freely. Everything carries over. Check the page-fit meter, then download.'}
       </PageHeader>
+      {over && (
+        <div className="banner banner-warn" role="alert">
+          Your resume runs past one page. Recruiters expect one page from students: trim a bullet or two, or try the Ruled Traditional template, which fits the most.
+          {!blank && <> <button type="button" className="link-btn" onClick={() => navigate('/build')}>Edit experience</button></>}
+        </div>
+      )}
       <div className="download-grid">
         <div className="panel preview-large">
-          <ScaledPage onMeasure={onMeasure} label={`Preview of your blank ${TEMPLATES[id].name} resume`}>
-            <Resume resume={resume} templateId={id} mode="blank" />
+          <ScaledPage onMeasure={onMeasure} label={`Preview of your ${TEMPLATES[id].name} resume`}>
+            <Resume resume={resume} templateId={id} mode={mode} />
           </ScaledPage>
         </div>
         <div className="side-stack">
@@ -51,12 +62,14 @@ export default function BlankDownload() {
             <h2>Export</h2>
             <p className="muted small">Text-based PDF: selectable and readable by applicant tracking systems. One US Letter page.</p>
             <button type="button" className="btn btn-primary btn-block" onClick={() => setTipOpen(true)}><Icon name="download" /> Download PDF</button>
-            <button type="button" className="btn btn-ghost btn-block" onClick={() => navigate('/build')}>Build it out instead</button>
+            {blank
+              ? <button type="button" className="btn btn-ghost btn-block" onClick={() => { update((r) => { r.path = 'build'; }); navigate('/build'); }}>Build it out instead</button>
+              : <button type="button" className="btn btn-ghost btn-block" onClick={() => navigate('/build')}>Back to experience</button>}
           </div>
         </div>
       </div>
       {tipOpen && <PdfTip onCancel={() => setTipOpen(false)} onContinue={() => { setTipOpen(false); setTimeout(() => printResume(resume.contact.fullName), 50); }} />}
-      <PrintResume><Resume resume={resume} templateId={id} mode="blank" /></PrintResume>
+      <PrintResume><Resume resume={resume} templateId={id} mode={mode} /></PrintResume>
     </div>
   );
 }

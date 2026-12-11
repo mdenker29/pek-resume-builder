@@ -8,6 +8,7 @@ const PAGE_H = 1056; // 11in
 export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasure }) {
   const outer = useRef(null);
   const inner = useRef(null);
+  const lastFill = useRef(null);
   const [scale, setScale] = useState(0.1);
 
   useLayoutEffect(() => {
@@ -30,7 +31,8 @@ export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasu
     const last = page?.lastElementChild;
     if (!page || !last) return;
     const padBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
-    onMeasure((last.offsetTop + last.offsetHeight + padBottom) / PAGE_H);
+    const fill = Math.round(((last.offsetTop + last.offsetHeight + padBottom) / PAGE_H) * 1000) / 1000;
+    if (fill !== lastFill.current) { lastFill.current = fill; onMeasure(fill); } // report changes only
   });
 
   return (

@@ -11,11 +11,12 @@ const NAV = [
   { path: '/info', label: 'Contact & education', icon: 'user', needs: 'template' },
   { path: '/choice', label: 'Blank or build', icon: 'split', needs: 'info' },
   { path: '/build', label: 'Experience', icon: 'briefcase', needs: 'info' },
-  { path: '/blank', label: 'Download', icon: 'download', needs: 'info' },
+  { path: '/skills', label: 'Skills & interests', icon: 'list', needs: 'info' },
+  { path: '/download', label: 'Download', icon: 'download', needs: 'info' },
 ];
 
 // Routes that show the right-hand live preview panel
-const PREVIEW_ROUTES = { '/info': 'blank', '/choice': 'blank', '/build': 'full' };
+const PREVIEW_ROUTES = { '/info': 'blank', '/choice': 'blank', '/build': 'full', '/skills': 'full' };
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -24,7 +25,10 @@ export default function Layout() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewMode = PREVIEW_ROUTES[pathname];
   const unlocked = (n) => !n.needs || (n.needs === 'template' ? !!resume.templateId : infoValid);
-  const doneFor = { '/template': !!resume.templateId, '/info': infoValid };
+  const doneFor = { '/template': !!resume.templateId, '/info': infoValid, '/choice': !!resume.path,
+    '/build': resume.entries.length > 0, '/skills': Object.values(resume.skills).some((v) => v.trim()) };
+  // The blank path downloads from /blank; the Download nav item follows the member's chosen path.
+  const navPath = (n) => (n.path === '/download' && resume.path === 'blank' ? '/blank' : n.path);
 
   return (
     <div className="shell">
@@ -46,7 +50,7 @@ export default function Layout() {
               return (
                 <li key={n.path}>
                   {open ? (
-                    <NavLink to={n.path} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                    <NavLink to={navPath(n)} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                       <span className={`nav-num ${done ? 'done' : ''}`} aria-hidden="true">{done ? <Icon name="check" /> : i + 1}</span>
                       <span>{n.label}</span>
                       {done && <span className="visually-hidden"> (done)</span>}

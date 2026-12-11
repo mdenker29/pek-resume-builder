@@ -3,6 +3,7 @@ import { TEMPLATES, SKILL_LABELS } from './configs.js';
 import { groupSections, skillLines, contactItems, sectionTitle } from './sections.js';
 import { formatDateRange, formatGrad } from '../lib/dates.js';
 import { displayUrl, hrefFor, formatGpa, splitList } from '../lib/validate.js';
+import { printableBullets } from '../state/entries.js';
 import './resume-base.css';
 import './a.css';
 import './b.css';
@@ -93,9 +94,9 @@ function Entry({ entry, config }) {
     <div className="r-entry">
       <Row className="r-org-row" left={<strong>{entry.organization}</strong>} right={entry.location} />
       <Row className="r-role-row" left={entry.role} right={formatDateRange(entry.start, entry.end, config.dateStyle)} />
-      {entry.bullets.length > 0 && (
+      {printableBullets(entry).length > 0 && (
         <ul className="r-bullets">
-          {entry.bullets.map((b) => <li key={b.id}>{b.text}</li>)}
+          {printableBullets(entry).map((b) => <li key={b.id}>{b.text.trim()}</li>)}
         </ul>
       )}
     </div>

@@ -7,8 +7,9 @@ import Landing from './screens/Landing.jsx';
 import PickTemplate from './screens/PickTemplate.jsx';
 import Info from './screens/Info.jsx';
 import Choice from './screens/Choice.jsx';
-import BlankDownload from './screens/BlankDownload.jsx';
-import ComingSoon from './screens/ComingSoon.jsx';
+import Download from './screens/Download.jsx';
+import Build from './screens/Build.jsx';
+import Skills from './screens/Skills.jsx';
 import { lazy, Suspense } from 'react';
 
 // Dev-only full-size render for PDF tests; import.meta.env.DEV is false in production, so this is dropped.
@@ -44,8 +45,10 @@ export default function App() {
           <Route path="/template" element={<PickTemplate />} />
           <Route path="/info" element={<Guard><Info /></Guard>} />
           <Route path="/choice" element={<Guard need="info"><Choice /></Guard>} />
-          <Route path="/blank" element={<Guard need="info"><BlankDownload /></Guard>} />
-          <Route path="/build" element={<Guard need="info"><ComingSoon /></Guard>} />
+          <Route path="/blank" element={<Guard need="info"><Download mode="blank" /></Guard>} />
+          <Route path="/build" element={<Guard need="info"><Build /></Guard>} />
+          <Route path="/skills" element={<Guard need="info"><Skills /></Guard>} />
+          <Route path="/download" element={<Guard need="info"><Download mode="full" /></Guard>} />
         </Route>
         {DevRender && <Route path="/dev/render" element={<Suspense fallback={null}><DevRender /></Suspense>} />}
         <Route path="*" element={<Navigate to="/" replace />} />

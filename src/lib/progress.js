@@ -17,7 +17,7 @@ export function checklist(resume) {
     { id: 'education', label: 'Education complete', done: eduOk, route: '/info' },
     { id: 'entries', label: 'At least 2 experiences', done: entries.length >= 2, route: '/build' },
     { id: 'bullets', label: 'Bullets on every experience', done: entries.length > 0 && withBullets.length === entries.length, route: '/build' },
-    { id: 'skills', label: 'Skills & interests', done: skillsOk, route: '/build' },
+    { id: 'skills', label: 'Skills & interests', done: skillsOk, route: '/skills' },
   ];
   const required = items.filter((i) => !i.optional);
   const percent = Math.round((required.filter((i) => i.done).length / required.length) * 100);

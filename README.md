@@ -1,7 +1,7 @@
 # PEK Resume Builder
 
 A free website that walks a Phi Epsilon Kappa member from zero to a finished, one-page resume PDF.
-Pick one of three templates, fill in your info, then download a blank template or build it out (AI bullet drafting with approval is coming in build step 3).
+Pick one of three templates, fill in your info, then download a blank template, or build it out with your experience, bullets and skills and download the full resume. (AI bullet drafting with approval is coming in build step 3.)
 
 - **Stack:** React + Vite frontend. One Vercel serverless function (`/api/draft`, coming in step 3) will hold the Gemini key.
 - **Cost:** $0. Vercel Hobby plan + Gemini API free tier with **no billing linked**.
@@ -13,8 +13,8 @@ Pick one of three templates, fill in your info, then download a blank template o
 | Build step | State |
 |---|---|
 | 1. Template picker, info form, 3 templates, blank-template PDF | ✅ done |
-| 2. Entries, manual bullets, full PDF, one-page warning | next |
-| 3. `/api/draft`, AI review/approval, flags, follow-ups, limits | planned |
+| 2. Entries, manual bullets, full PDF, one-page warning | ✅ done |
+| 3. `/api/draft`, AI review/approval, flags, follow-ups, limits | next |
 | 4. Final preview with in-place editing, skills, polish, deploy | planned |
 
 ## Run it locally
@@ -36,7 +36,7 @@ Open http://localhost:5173.
 ```bash
 npm test
 ```
-Unit tests (Vitest): date formatting, form validation, saving and reload, all three templates, the interests and minor toggles, and the secret scanner.
+Unit tests (Vitest): date formatting, form validation, saving and reload, all three templates, entries and bullets (add, reorder, delete, validation), section grouping, the one-page warning, the interests and minor toggles, and the secret scanner.
 
 ```bash
 npm run test:pdf
