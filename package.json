@@ -1,0 +1,38 @@
+{
+  "name": "pek-resume-builder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:pdf": "node scripts/pdf-check.mjs",
+    "check-secrets": "node scripts/check-secrets.js",
+    "postinstall": "simple-git-hooks",
+    "check-bundle": "vite build && node scripts/check-secrets.js --dir dist"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node scripts/check-secrets.js --staged"
+  },
+  "dependencies": {
+    "@fontsource/tinos": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.2.0",
+    "pdfjs-dist": "^6.5.438",
+    "simple-git-hooks": "^2.14.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

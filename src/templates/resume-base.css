@@ -1,0 +1,33 @@
+/* Shared structure for every template. One resume = one US Letter page. Sizes in pt to match the originals. */
+.resume {
+  box-sizing: border-box;
+  width: 8.5in;
+  min-height: 11in;
+  background: #fff;
+  color: #000;
+  font-family: 'Tinos', 'Times New Roman', Times, serif;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  position: relative;
+  text-align: left;
+}
+.resume * { box-sizing: border-box; margin: 0; padding: 0; }
+.resume a { color: #0563c1; text-decoration: underline; text-decoration-thickness: 0.5pt; text-underline-offset: 1.5pt; }
+.resume .r-header { text-align: center; }
+.resume .r-name { font-weight: 700; line-height: 1.15; }
+.resume .r-contact { white-space: normal; }
+.resume .r-sep { white-space: pre; }
+.resume .r-heading { font-weight: 700; text-transform: uppercase; line-height: 1.15; break-after: avoid; }
+.resume .r-entry { break-inside: avoid; }
+.resume .r-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+.resume .r-left { min-width: 0; }
+.resume .r-right { flex: 0 0 auto; text-align: right; white-space: nowrap; }
+.resume .r-role-row { font-style: italic; }
+.resume .r-italic { font-style: italic; }
+.resume .r-bullets { list-style: none; }
+.resume .r-bullets li { position: relative; }
+.resume .r-bullets li::before { position: absolute; }
+.resume .r-placeholder { color: #9aa0a6; font-style: italic; padding: 6pt 0 18pt; }
+@media print { .resume .r-placeholder { visibility: hidden; } }

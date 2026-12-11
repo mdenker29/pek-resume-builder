@@ -1,0 +1,18 @@
+# dependencies & builds
+node_modules/
+dist/
+.vercel/
+
+# secrets — never commit
+.env
+.env.local
+.env.*
+!.env.example
+
+# original template PDFs contain real people's contact info — local only
+reference/
+
+# test output
+test-output/
+*.log
+.DS_Store

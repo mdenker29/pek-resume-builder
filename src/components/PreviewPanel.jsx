@@ -1,0 +1,45 @@
+// Right-hand live preview: template switcher, the real page, a one-page meter and the checklist.
+import { useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { useResume } from '../state/store.jsx';
+import { TEMPLATES, TEMPLATE_IDS } from '../templates/configs.js';
+import Resume from '../templates/Resume.jsx';
+import ScaledPage from './ScaledPage.jsx';
+import PageFit from './PageFit.jsx';
+import Icon from './Icon.jsx';
+
+export default function PreviewPanel({ mode, items, className = '' }) {
+  const { resume, update } = useResume();
+  const [fill, setFill] = useState(null);
+  const onMeasure = useCallback((f) => setFill(f), []);
+  const id = resume.templateId ?? 'A';
+  return (
+    <aside className={`preview-panel ${className}`} aria-label="Live preview">
+      <div className="panel">
+        <div className="panel-head">
+          <h2>Live preview</h2>
+          <select aria-label="Template" value={id} onChange={(e) => update((r) => { r.templateId = e.target.value; })}>
+            {TEMPLATE_IDS.map((t) => <option key={t} value={t}>{TEMPLATES[t].name}</option>)}
+          </select>
+        </div>
+        <ScaledPage onMeasure={onMeasure} label={`Preview of your ${TEMPLATES[id].name} resume`}>
+          <Resume resume={resume} templateId={id} mode={mode} />
+        </ScaledPage>
+        <PageFit fill={fill} />
+      </div>
+      <div className="panel">
+        <h2>Checklist</h2>
+        <ul className="checklist">
+          {items.map((it) => (
+            <li key={it.id} className={it.done ? 'done' : ''}>
+              <Icon name={it.done ? 'check' : 'circle'} size={16} />
+              {it.done ? <span>{it.label}</span> : <Link to={it.route}>{it.label}</Link>}
+              {it.optional && <span className="tag">optional</span>}
+              <span className="visually-hidden">{it.done ? ' (done)' : ' (to do)'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  );
+}

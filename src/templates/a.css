@@ -1,0 +1,17 @@
+/* Template A, "Navy Classic": Times 10.1pt, navy #1B2A5E accents, gray #555 meta, spaced caps. */
+.tpl-a { padding: 33.6pt 40.2pt 18pt 43.7pt; font-size: 10.08pt; line-height: 11.7pt; }
+.tpl-a .r-name { font-size: 13.9pt; letter-spacing: 0.32em; color: #1b2a5e; text-transform: uppercase; line-height: 16pt; margin-right: -0.32em; }
+.tpl-a .r-contact { font-size: 9.6pt; color: #555; margin-top: 1.5pt; line-height: 11pt; }
+.tpl-a .r-heading {
+  font-size: 11pt; letter-spacing: 0.3em; color: #1b2a5e; line-height: 13pt;
+  border-bottom: 0.7pt solid #1b2a5e; padding-bottom: 1pt; margin: 6pt 0 1.8pt;
+}
+.tpl-a .r-section:first-of-type .r-heading { margin-top: 6pt; }
+.tpl-a .r-section + .r-section .r-heading { margin-top: 5.5pt; }
+.tpl-a .r-entry + .r-entry { margin-top: 3pt; }
+.tpl-a .r-org-row .r-right { color: #555; }
+.tpl-a .r-role-row .r-left { color: #1b2a5e; }
+.tpl-a .r-role-row .r-right { color: #555; }
+.tpl-a .r-bullets { padding-left: 17pt; }
+.tpl-a .r-bullets li { line-height: 11.75pt; }
+.tpl-a .r-bullets li::before { content: '•'; left: -10pt; }
