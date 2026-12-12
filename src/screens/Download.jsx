@@ -24,7 +24,7 @@ export default function Download({ mode }) {
 
   return (
     <div className="screen">
-      <PageHeader step={blank ? 'Download' : 'Step 6 of 6'} title={blank ? 'Your blank template' : 'Review & download'}
+      <PageHeader step={blank ? 'Download' : 'Step 7 of 7'} title={blank ? 'Your blank template' : 'Review & download'}
         actions={<button type="button" className="btn btn-primary" onClick={() => setTipOpen(true)}><Icon name="download" /> Download PDF</button>}>
         {blank
           ? 'Header and education filled in; the other sections are labeled and empty. The gray "add your entries here" text won\'t appear in the PDF.'

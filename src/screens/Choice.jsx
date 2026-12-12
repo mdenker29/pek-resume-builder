@@ -9,7 +9,7 @@ export default function Choice() {
   const go = (path) => { update((r) => { r.path = path; }); navigate(path === 'blank' ? '/blank' : '/build'); };
   return (
     <div className="screen">
-      <PageHeader step="Step 3 of 6" title="How do you want to finish?">
+      <PageHeader step="Step 3 of 7" title="How do you want to finish?">
         Your header and education are done. Pick a path. You can come back and switch.
       </PageHeader>
       <div className="choice-grid">

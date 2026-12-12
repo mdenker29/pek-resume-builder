@@ -1,6 +1,6 @@
 # PEK Resume Builder: Spec (step 0)
 
-Status: **approved.** Role title is sent to the AI; all other defaults accepted.
+Status: **approved.** Role title is sent to the AI; all other defaults accepted. Steps 1–3 built (see README).
 Still missing (⏳): your AI Studio rate-limit readout, which sets the final numbers in §1 and §7.
 
 ---
@@ -312,7 +312,7 @@ Chrome, Edge, Safari and Firefox all produce text PDFs with embedded fonts from 
 - **React + Vite**, plain JavaScript (JSDoc comments where types help).
 - **react-router-dom**: maps URLs to screens so the back button and refresh work.
 - **zod**: validates the AI's JSON (§6.3) and form data.
-- **@google/genai**: Google's official SDK for calling Gemini from the serverless function.
+- **Gemini calls use plain `fetch`** to Google's REST endpoint (no SDK), one less dependency.
 - **@fontsource/tinos**: self-hosted, open-licensed font matching Times New Roman (§2).
 - **Vitest**: the unit-test runner that comes with Vite. **Playwright**: drives a real browser for end-to-end and PDF tests.
 - **simple-git-hooks**: installs a tiny pre-commit hook from `package.json` that runs the secret scanner.

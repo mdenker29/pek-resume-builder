@@ -26,7 +26,7 @@ export default function BulletEditor({ entry }) {
         <h4 id={`bl-${entry.id}`}>Bullets on your resume</h4>
         <span className="muted small">{entry.bullets.length} of 2–4 suggested</span>
       </div>
-      {entry.bullets.length === 0 && <p className="muted small">No bullets yet. Write your own, or use AI drafting (coming soon).</p>}
+      {entry.bullets.length === 0 && <p className="muted small">No bullets yet. Write your own, or use “Draft my bullets” above.</p>}
       <ol className="bullet-list" aria-labelledby={`bl-${entry.id}`}>
         {entry.bullets.map((b, i) => (
           <li key={b.id} className="bullet-row">

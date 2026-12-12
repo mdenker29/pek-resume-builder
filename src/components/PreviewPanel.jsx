@@ -7,9 +7,11 @@ import Resume from '../templates/Resume.jsx';
 import ScaledPage from './ScaledPage.jsx';
 import PageFit from './PageFit.jsx';
 import Icon from './Icon.jsx';
+import { usePreview } from './PreviewModal.jsx';
 
 export default function PreviewPanel({ mode, items, className = '' }) {
   const { resume, update } = useResume();
+  const { openPreview } = usePreview();
   const [fill, setFill] = useState(null);
   const onMeasure = useCallback((f) => setFill(f), []);
   const id = resume.templateId ?? 'A';
@@ -22,9 +24,12 @@ export default function PreviewPanel({ mode, items, className = '' }) {
             {TEMPLATE_IDS.map((t) => <option key={t} value={t}>{TEMPLATES[t].name}</option>)}
           </select>
         </div>
-        <ScaledPage onMeasure={onMeasure} label={`Preview of your ${TEMPLATES[id].name} resume`}>
-          <Resume resume={resume} templateId={id} mode={mode} />
-        </ScaledPage>
+        <button type="button" className="preview-click" onClick={() => openPreview({ tab: 'resume' })} aria-label="Open large preview">
+          <ScaledPage onMeasure={onMeasure}>
+            <Resume resume={resume} templateId={id} mode={mode} />
+          </ScaledPage>
+          <span className="preview-hint"><Icon name="zoom" size={14} /> Click to enlarge</span>
+        </button>
         <PageFit fill={fill} />
       </div>
       <div className="panel">

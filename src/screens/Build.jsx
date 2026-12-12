@@ -6,6 +6,10 @@ import { emptyEntry } from '../state/defaults.js';
 import EntryCard from '../components/EntryCard.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Icon from '../components/Icon.jsx';
+import AiNotice from '../components/AiNotice.jsx';
+import { useToast } from '../components/Toast.jsx';
+import { useDrafting } from '../lib/useDrafting.js';
+import { entriesToDraft, pendingStats, aiCallsToday, CLIENT_DAILY_CAP } from '../state/drafts.js';
 
 const QUICK_ADD = [['Experience', 'Job or internship'], ['Leadership', 'Leadership role'], ['Research', 'Research'], ['Activities', 'Activity'], ['Volunteering', 'Volunteering']];
 
@@ -15,6 +19,14 @@ export default function Build() {
   const entries = resume.entries;
   const [openIds, setOpenIds] = useState(() => new Set(entries.length ? [entries[0].id] : []));
   const [showErrors, setShowErrors] = useState(false);
+  const { draftAll, busy, error, clearError } = useDrafting();
+  const toast = useToast();
+  const ready = entriesToDraft(resume);
+  const stats = pendingStats(resume);
+  const onDraft = async () => {
+    const ok = await draftAll();
+    if (ok) { toast(`Drafted bullets for ${ready.length} entr${ready.length === 1 ? 'y' : 'ies'}`); navigate('/review'); }
+  };
   const toggle = (id) => setOpenIds((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   const add = (section) => {
@@ -38,10 +50,39 @@ export default function Build() {
 
   return (
     <div className="screen">
-      <PageHeader step="Step 4 of 6" title="Experience"
+      <PageHeader step="Step 4 of 7" title="Experience"
         actions={<button type="button" className="btn btn-primary" onClick={() => add('Experience')}><Icon name="plus" /> Add entry</button>}>
-        Add jobs, leadership, research and activities. Write bullets yourself; AI drafting (with your approval on every bullet) is coming next.
+        Add jobs, leadership, research and activities. Describe what you did in your own words, then write bullets yourself or let AI draft them for your approval.
       </PageHeader>
+
+      <section className="ai-panel" aria-labelledby="ai-title">
+        <div className="ai-panel-main">
+          <h2 id="ai-title">Draft my bullets</h2>
+          <p>
+            One click drafts 2–4 bullets for every entry with a "What did you do?" description, following the STAR method.
+            You approve, edit or reject each one; nothing is added until you do.
+          </p>
+          <AiNotice used={aiCallsToday(resume)} cap={CLIENT_DAILY_CAP} />
+        </div>
+        <div className="ai-panel-side">
+          <button type="button" className="btn btn-ai" onClick={onDraft} disabled={!ready.length || busy === 'all'}>
+            {busy === 'all' ? <><span className="spinner" aria-hidden="true" /> Drafting…</> : <><Icon name="edit" /> Draft my bullets</>}
+          </button>
+          <p className="small">
+            {ready.length ? `${ready.length} entr${ready.length === 1 ? 'y' : 'ies'} ready` : 'Add a description to an entry to enable drafting'}
+          </p>
+          {stats.pending + stats.questions > 0 && (
+            <button type="button" className="link-btn small" onClick={() => navigate('/review')}>
+              {stats.pending} suggestion{stats.pending === 1 ? '' : 's'} waiting for review →
+            </button>
+          )}
+        </div>
+      </section>
+      {error && (
+        <div className={`banner ${error.code === 'daily' || error.code === 'busy' ? 'banner-warn' : 'banner-error'}`} role="alert">
+          {error.message} <button type="button" className="link-btn" onClick={clearError}>Dismiss</button>
+        </div>
+      )}
 
       {showErrors && entries.some((e) => Object.keys(validateEntry(e)).length) && (
         <div className="banner banner-error" role="alert">Some entries are missing required details. They're marked below.</div>
@@ -71,7 +112,9 @@ export default function Build() {
 
       <div className="actions">
         <button type="button" className="btn btn-secondary" onClick={() => navigate('/choice')}>Back</button>
-        <button type="button" className="btn btn-primary" onClick={onContinue}>Continue to skills</button>
+        {stats.pending + stats.questions > 0
+          ? <button type="button" className="btn btn-primary" onClick={() => navigate('/review')}>Review AI suggestions</button>
+          : <button type="button" className="btn btn-primary" onClick={onContinue}>Continue to skills</button>}
       </div>
     </div>
   );

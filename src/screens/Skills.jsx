@@ -10,7 +10,7 @@ export default function Skills() {
   const showInterests = resume.options?.showInterests !== false;
   return (
     <div className="screen form">
-      <PageHeader step="Step 5 of 6" title="Skills & interests">
+      <PageHeader step="Step 6 of 7" title="Skills & interests">
         Short lists, separated by commas or semicolons. Leave any of them blank to leave that line off.
       </PageHeader>
       <fieldset className="card">
@@ -32,7 +32,7 @@ export default function Skills() {
           placeholder="Club Baseball, Pre-Med Society" hint="Only the Navy Classic template prints this line." />
       </fieldset>
       <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/build')}>Back</button>
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/build')}>Back to experience</button>
         <button type="button" className="btn btn-primary" onClick={() => navigate('/download')}>Review & download</button>
       </div>
     </div>

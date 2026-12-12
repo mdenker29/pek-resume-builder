@@ -7,12 +7,15 @@ import { formatDateRange } from '../lib/dates.js';
 import { TextField, MonthYearField, TextArea, SelectField, yearRange } from './fields.jsx';
 import BulletEditor from './BulletEditor.jsx';
 import Icon from './Icon.jsx';
+import { hasPending } from '../state/drafts.js';
+import { Link } from 'react-router-dom';
 
 const THIS_YEAR = new Date().getFullYear();
 const SECTION_LABELS = { Experience: 'Experience (jobs, internships)', Leadership: 'Leadership', Activities: 'Activities', Research: 'Research', Volunteering: 'Volunteering', custom: 'Custom section…' };
 
 export default function EntryCard({ entry, index, count, open, onToggle, showErrors }) {
-  const { update } = useResume();
+  const { resume, update } = useResume();
+  const pending = resume.drafts?.[entry.id]?.bullets.length ?? 0;
   const [touched, setTouched] = useState({});
   const errs = validateEntry(entry);
   const err = (k) => ((touched[k] || showErrors) ? errs[k] : undefined);
@@ -25,7 +28,7 @@ export default function EntryCard({ entry, index, count, open, onToggle, showErr
   const problems = Object.keys(errs).length;
 
   return (
-    <li className={`entry-card ${open ? 'open' : ''}`}>
+    <li className={`entry-card sec-${entry.section} ${open ? 'open' : ''}`}>
       <div className="entry-head">
         <button type="button" className="entry-toggle" aria-expanded={open} aria-controls={`entry-body-${entry.id}`} onClick={onToggle}>
           <span className="entry-section-tag">{entry.section === 'custom' ? (entry.customSection || 'Custom') : entry.section}</span>
@@ -33,6 +36,7 @@ export default function EntryCard({ entry, index, count, open, onToggle, showErr
           {sub && <span className="entry-sub">{sub}</span>}
           <span className="entry-meta">
             {problems > 0 && showErrors ? <span className="pill pill-warn">{problems} to fix</span> : <span className="pill">{entry.bullets.filter((b) => b.text.trim()).length} bullets</span>}
+            {pending > 0 && <span className="pill pill-ai">{pending} to review</span>}
             <Icon name={open ? 'up' : 'down'} size={16} />
           </span>
         </button>
@@ -86,6 +90,9 @@ export default function EntryCard({ entry, index, count, open, onToggle, showErr
             onBlur={touch('description')} error={err('description')} maxLength={MAX_DESCRIPTION} rows={4}
             hint="In your own words: what you did, for whom, how often, and any numbers or results. This is what AI drafting will use; it's never printed."
             placeholder="e.g. I set up weekly study sessions for our chapter before midterms, usually 15–20 people came…" />
+          {hasPending(resume, entry.id) && (
+            <p className="pending-note"><Icon name="message" size={14} /> AI suggestions are waiting. <Link to="/review">Review them</Link> to add any to your resume.</p>
+          )}
           <BulletEditor entry={entry} />
         </div>
       )}

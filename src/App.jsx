@@ -10,6 +10,7 @@ import Choice from './screens/Choice.jsx';
 import Download from './screens/Download.jsx';
 import Build from './screens/Build.jsx';
 import Skills from './screens/Skills.jsx';
+import Review from './screens/Review.jsx';
 import { lazy, Suspense } from 'react';
 
 // Dev-only full-size render for PDF tests; import.meta.env.DEV is false in production, so this is dropped.
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/choice" element={<Guard need="info"><Choice /></Guard>} />
           <Route path="/blank" element={<Guard need="info"><Download mode="blank" /></Guard>} />
           <Route path="/build" element={<Guard need="info"><Build /></Guard>} />
+          <Route path="/review" element={<Guard need="info"><Review /></Guard>} />
           <Route path="/skills" element={<Guard need="info"><Skills /></Guard>} />
           <Route path="/download" element={<Guard need="info"><Download mode="full" /></Guard>} />
         </Route>
