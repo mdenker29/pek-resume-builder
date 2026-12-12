@@ -15,7 +15,7 @@ Pick one of three templates, fill in your info, then download a blank template, 
 | 1. Template picker, info form, 3 templates, blank-template PDF | ✅ done |
 | 2. Entries, manual bullets, full PDF, one-page warning | ✅ done |
 | 3. `/api/draft`, AI review/approval, flags, follow-ups, limits | ✅ done |
-| 4. Final preview with in-place editing, polish, deploy | next |
+| 4. Final preview with in-place editing, accessibility, deploy | ✅ built; deploy is on you (below) |
 
 ## Run it locally
 
@@ -43,6 +43,7 @@ Unit tests (Vitest), including:
 - **Approval:** nothing unapproved reaches the resume; Approve / Edit / Reject do exactly that; follow-up answers become facts for the redraft.
 - **Privacy:** only id, role title, current/past, description and follow-up answers are sent; no contact info, organization, dates or location; the server logs no resume content.
 - **Limits:** per-minute 429 → one retry → "AI is busy"; daily quota → "back tomorrow"; garbled JSON → one retry → friendly error; per-visitor rate limit; origin check; input caps; per-browser daily cap; chapter passcode.
+- **In-place editing:** on the final preview you click any text and edit it there. Editing an approved AI bullet marks it as yours. Enter starts a new bullet, an emptied bullet is deleted, bad phone, email or GPA values are rejected with a message, and the print copy has no editable fields.
 - Plus dates, form validation, saving and reload, all three templates, entries and bullets, the one-page warning, toggles, and the secret scanner.
 
 ```bash
@@ -55,6 +56,8 @@ It needs Playwright on your machine: `npm i -D playwright && npx playwright inst
 npm run check-bundle
 ```
 Builds the site and scans the output for anything key-shaped. This proves the API key can never reach the browser.
+
+Accessibility was checked with axe-core on every screen and on the preview dialog, at laptop and phone sizes: 0 violations (WCAG 2.1 AA and best practices).
 
 ## Secrets (the Gemini API key)
 
@@ -89,4 +92,24 @@ The original template PDFs are kept out of git on purpose (they contain real peo
 
 ## Deploying (Vercel) and checking AI usage
 
-This section is filled in at build step 4, with a click-by-click walkthrough. In short: import the GitHub repo into Vercel, add `GEMINI_API_KEY`, and deploy. Check usage in Google AI Studio → your project → Usage / Rate limits.
+Free on Vercel's Hobby plan. About 5 minutes. You paste the key yourself; it never goes in the repo.
+
+1. Go to **vercel.com** → **Sign up / Log in** → **Continue with GitHub**, using the `mdenker29` account.
+2. Click **Add New… → Project**. Find **pek-resume-builder** and click **Import**. If it isn't listed, click **Adjust GitHub App Permissions** and give Vercel access to that repo.
+3. On the configure screen, leave everything as detected: Framework **Vite**, build command `npm run build`, output `dist`. The `api/` folder becomes the `/api/draft` function automatically.
+4. Open **Environment Variables** and add:
+   - `GEMINI_API_KEY` = your key from AI Studio. Leave all three environments checked.
+   - Optional: `CHAPTER_PASSCODE` = a word to share with the chapter. AI drafting then asks for it once per browser.
+5. Click **Deploy**. When it finishes, click the preview image to open the site. The URL looks like `pek-resume-builder-xxxx.vercel.app`. That's the unlisted link to share.
+6. **Test it:** fill in a short resume, add one entry with a description, then click **Draft my bullets**. Real Gemini bullets should appear on the review screen within a few seconds.
+
+**Changing settings later:** go to Vercel → the project → **Settings → Environment Variables**, edit the value, then **Deployments → ⋯ → Redeploy**. Variables only apply to new deployments.
+**Updates:** every push to `main` on GitHub redeploys automatically.
+
+**Is it working?** In Vercel, open the project → **Logs**. Each AI call logs one line, such as `[draft] status=200 code= entries=3 ms=1800 mode=gemini`. No resume text is ever logged. If you see `code=not_configured`, the key is missing; add it and redeploy.
+
+**Checking AI usage:** go to **aistudio.google.com** → **Dashboard → Usage** (or **Rate limits**) for the project that owns the key. It shows requests per minute and per day against the free limits.
+- Keep **billing off** on that Google Cloud project. With no billing linked, Google can only return "quota exceeded"; it can never charge. The site turns that into "AI drafting is back tomorrow".
+- If the daily limit shown there isn't about 500, set `SITE_DAILY_CAP` to roughly 80% of it.
+
+**Search engines:** `robots.txt` and a `noindex` tag keep the site out of search results. Only people with the link can find it.

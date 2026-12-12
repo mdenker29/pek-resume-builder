@@ -11,6 +11,8 @@ import PdfTip from '../components/PdfTip.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageFit from '../components/PageFit.jsx';
 import Icon from '../components/Icon.jsx';
+import { EditProvider } from '../templates/Editable.jsx';
+import { useToast } from '../components/Toast.jsx';
 
 export default function Download({ mode }) {
   const { resume, update } = useResume();
@@ -21,6 +23,15 @@ export default function Download({ mode }) {
   const id = resume.templateId;
   const blank = mode === 'blank';
   const over = fill != null && fill > 1;
+  const toast = useToast();
+  const [editing, setEditing] = useState(true);
+  const [zoom, setZoom] = useState('fit');
+  const [newBulletId, setNewBulletId] = useState(null);
+  const focusLater = useCallback((editId) => setTimeout(() => {
+    const el = document.querySelector(`.preview-large [data-edit-id="${editId}"]`);
+    el?.focus();
+  }, 30), []);
+  const page = <Resume resume={resume} templateId={id} mode={mode} />;
 
   return (
     <div className="screen">
@@ -28,7 +39,7 @@ export default function Download({ mode }) {
         actions={<button type="button" className="btn btn-primary" onClick={() => setTipOpen(true)}><Icon name="download" /> Download PDF</button>}>
         {blank
           ? 'Header and education filled in; the other sections are labeled and empty. The gray "add your entries here" text won\'t appear in the PDF.'
-          : 'Switch templates freely. Everything carries over. Check the page-fit meter, then download.'}
+          : 'Click any text on the page to fix it right there. Switch templates freely; everything carries over. Check the page-fit meter, then download.'}
       </PageHeader>
       {over && (
         <div className="banner banner-warn" role="alert">
@@ -36,10 +47,29 @@ export default function Download({ mode }) {
           {!blank && <> <button type="button" className="link-btn" onClick={() => navigate('/build')}>Edit experience</button></>}
         </div>
       )}
-      <div className="download-grid">
-        <div className="panel preview-large">
-          <ScaledPage onMeasure={onMeasure} label={`Preview of your ${TEMPLATES[id].name} resume`}>
-            <Resume resume={resume} templateId={id} mode={mode} />
+      <div className={`download-grid ${zoom === 'large' ? 'large' : ''}`}>
+        <div className={`panel preview-large ${editing ? 'editing' : ''}`}>
+          <div className="preview-tools">
+            <label className="toggle toggle-compact">
+              <input type="checkbox" checked={editing} onChange={(e) => setEditing(e.target.checked)} />
+              <span><Icon name="edit" size={14} /> Edit on the page</span>
+            </label>
+            <div className="switcher" role="radiogroup" aria-label="Zoom">
+              <button type="button" role="radio" aria-checked={zoom === 'fit'} className={`switch-btn ${zoom === 'fit' ? 'on' : ''}`} onClick={() => setZoom('fit')}>Fit</button>
+              <button type="button" role="radio" aria-checked={zoom === 'large'} className={`switch-btn ${zoom === 'large' ? 'on' : ''}`} onClick={() => setZoom('large')}><Icon name="zoom" size={14} /> Large</button>
+            </div>
+          </div>
+          {editing && (
+            <p className="edit-hint">
+              <span className="edit-hint-dot" aria-hidden="true" />{' '}
+              Click text to edit. <kbd>Enter</kbd> saves{blank ? '' : <>; in a bullet it starts a new one</>}. <kbd>Esc</kbd> undoes. Empty a bullet to delete it.
+              Dates, links and your address are changed on {blank ? 'the Contact & education step' : 'their steps'}.
+            </p>
+          )}
+          <ScaledPage onMeasure={onMeasure} interactive={editing} minScale={zoom === 'large' ? 0.75 : 0.1} label={`${editing ? 'Editable preview' : 'Preview'} of your ${TEMPLATES[id].name} resume`}>
+            {editing
+              ? <EditProvider update={update} notify={(m) => toast(m, 'warn')} focusLater={focusLater} newBulletId={newBulletId} setNewBulletId={setNewBulletId}>{page}</EditProvider>
+              : page}
           </ScaledPage>
         </div>
         <div className="side-stack">

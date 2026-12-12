@@ -129,6 +129,7 @@ a.nav-item:hover { background: #f3f5f9; }
 .scaled-outer { width: 100%; min-width: 0; overflow: hidden; }
 .scaled-frame { overflow: hidden; margin: 0 auto; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 4px 16px rgba(16,24,40,.08); background: #fff; }
 .scaled-inner { transform-origin: top left; width: 8.5in; pointer-events: none; }
+.preview-large.editing .scaled-inner { pointer-events: auto; } /* editable final preview */
 
 /* forms */
 .form { max-width: 46rem; }
@@ -241,7 +242,7 @@ a.nav-item:hover { background: #f3f5f9; }
 .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
 .bullets-editor { margin-top: 0.5rem; padding: 0.85rem; background: #f8f9fc; border: 1px solid var(--line); border-radius: 8px; }
 .bullets-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-.bullets-head h4 { margin: 0; font-size: 0.88rem; }
+.bullets-head h3 { margin: 0; font-size: 0.88rem; }
 .bullet-list { list-style: none; margin: 0 0 0.4rem; padding: 0; display: grid; gap: 0.4rem; }
 .bullet-row { display: flex; align-items: flex-start; gap: 0.45rem; }
 .bullet-dot { padding-top: 0.55rem; color: var(--muted); }
@@ -263,12 +264,12 @@ a.nav-item:hover { background: #f3f5f9; }
 
 /* ---------- step 3: color, AI review, preview ---------- */
 :root {
-  --c-exp: #2563eb; --c-exp-soft: #e8efff;
-  --c-lead: #7c3aed; --c-lead-soft: #f1eafe;
-  --c-res: #0f8a7e; --c-res-soft: #e2f5f2;
-  --c-act: #c2410c; --c-act-soft: #fdeee6;
-  --c-vol: #15803d; --c-vol-soft: #e5f5ea;
-  --c-cus: #be185d; --c-cus-soft: #fce8f1;
+  --c-exp: #1d4ed8; --c-exp-soft: #e8efff;
+  --c-lead: #6d28d9; --c-lead-soft: #f1eafe;
+  --c-res: #0b6f66; --c-res-soft: #e2f5f2;
+  --c-act: #ad3a0b; --c-act-soft: #fdeee6;
+  --c-vol: #166534; --c-vol-soft: #e5f5ea;
+  --c-cus: #a3154f; --c-cus-soft: #fce8f1;
   --amber: #b45309; --amber-soft: #fff6e0; --amber-line: #f6c768;
 }
 /* section colors: tag, card stripe */
@@ -422,3 +423,25 @@ a.nav-item:hover { background: #f3f5f9; }
   .preview-dialog { width: 100%; height: 100vh; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- Step 4: edit on the final preview ---- */
+.preview-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.75rem; }
+.preview-tools .switcher { background: #fff; }
+.preview-tools .switch-btn { flex: none; }
+.preview-tools .switch-btn.on { background: var(--accent-soft); }
+.toggle-compact { background: #fff; padding: 0.35rem 0.7rem; border-radius: 9px; font-weight: 600; font-size: 0.85rem; }
+.edit-hint { line-height: 1.7; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border-radius: 8px;
+  background: linear-gradient(90deg, #e8f0ff, #f3ecff); color: var(--ink-2); font-size: 0.82rem; }
+.edit-hint-dot { display: inline-block; vertical-align: middle; margin-right: 0.2rem; width: 8px; height: 8px; border-radius: 50%; background: #7c4dff; box-shadow: 0 0 0 3px rgba(124,77,255,.2); }
+.edit-hint kbd { font: inherit; font-size: 0.75rem; font-weight: 700; background: #fff; border: 1px solid #cdd5e3; border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3rem; }
+.download-grid.large { grid-template-columns: minmax(0, 1fr); }
+.download-grid.large .side-stack { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+/* Editable text: outlines only (they take no space), so the page layout and page-fit meter don't change. */
+.resume .r-edit { cursor: text; border-radius: 1.5pt; outline: 1px dashed transparent; outline-offset: 1pt; transition: outline-color .12s, background-color .12s; }
+.preview-large.editing .resume .r-edit:hover { outline-color: #7c9cf5; background: rgba(37, 99, 235, 0.06); }
+.resume .r-edit:focus { outline: 1.5px solid #2563eb; background: rgba(37, 99, 235, 0.09); }
+.resume .r-edit:focus-visible { outline: 1.5px solid #2563eb; }
+.resume li .r-edit:empty::before { content: 'Type a bullet…'; color: #9aa0a6; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .resume .r-edit { transition: none; } }
+.download-grid.large .preview-large .scaled-outer { overflow-x: auto; } /* Large on a phone: near real size, scroll sideways */
+.edit-hint kbd { white-space: nowrap; }

@@ -1,6 +1,6 @@
 # PEK Resume Builder: Spec (step 0)
 
-Status: **approved.** Role title is sent to the AI; all other defaults accepted. Steps 1–3 built (see README).
+Status: **approved.** Role title is sent to the AI; all other defaults accepted. Steps 1–4 built (see README); deploy to Vercel is done by the owner.
 Still missing (⏳): your AI Studio rate-limit readout, which sets the final numbers in §1 and §7.
 
 ---

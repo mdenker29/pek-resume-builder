@@ -29,5 +29,5 @@
 .resume .r-bullets { list-style: none; }
 .resume .r-bullets li { position: relative; }
 .resume .r-bullets li::before { position: absolute; }
-.resume .r-placeholder { color: #9aa0a6; font-style: italic; padding: 6pt 0 18pt; }
+.resume .r-placeholder { color: #6b7280; font-style: italic; padding: 6pt 0 18pt; }
 @media print { .resume .r-placeholder { visibility: hidden; } }

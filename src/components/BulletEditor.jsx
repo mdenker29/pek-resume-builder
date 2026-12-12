@@ -23,7 +23,7 @@ export default function BulletEditor({ entry }) {
   return (
     <div className="bullets-editor">
       <div className="bullets-head">
-        <h4 id={`bl-${entry.id}`}>Bullets on your resume</h4>
+        <h3 id={`bl-${entry.id}`} className="bl-title">Bullets on your resume</h3>
         <span className="muted small">{entry.bullets.length} of 2–4 suggested</span>
       </div>
       {entry.bullets.length === 0 && <p className="muted small">No bullets yet. Write your own, or use “Draft my bullets” above.</p>}

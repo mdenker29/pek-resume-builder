@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 const PAGE_W = 816; // 8.5in at 96 CSS px per inch
 const PAGE_H = 1056; // 11in
 
-export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasure }) {
+export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasure, interactive = false, minScale = 0.1 }) {
   const outer = useRef(null);
   const inner = useRef(null);
   const lastFill = useRef(null);
@@ -17,13 +17,13 @@ export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasu
     const measure = () => {
       const cs = getComputedStyle(el);
       const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      setScale(Math.max(0.1, Math.min(inner, maxWidth) / PAGE_W));
+      setScale(Math.max(minScale, Math.min(inner, maxWidth) / PAGE_W));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [maxWidth]);
+  }, [maxWidth, minScale]);
 
   useLayoutEffect(() => {
     if (!onMeasure || !inner.current) return;
@@ -36,9 +36,9 @@ export default function ScaledPage({ children, maxWidth = PAGE_W, label, onMeasu
   });
 
   return (
-    <div ref={outer} className="scaled-outer" role={label ? 'img' : undefined} aria-label={label}>
+    <div ref={outer} className="scaled-outer" role={label ? (interactive ? 'region' : 'img') : undefined} aria-label={label}>
       <div className="scaled-frame" style={{ width: PAGE_W * scale, height: PAGE_H * scale }}>
-        <div ref={inner} className="scaled-inner" style={{ transform: `scale(${scale})` }}>{children}</div>
+        <div ref={inner} className="scaled-inner" inert={!interactive || undefined} style={{ transform: `scale(${scale})` }}>{children}</div>
       </div>
     </div>
   );
