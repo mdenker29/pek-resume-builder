@@ -71,3 +71,12 @@ describe('padding words', () => {
     expect(checkBullet('Coach 12 clients weekly on strength programs', src).flagged).toEqual([]);
   });
 });
+
+describe('"leading up to" is not a leadership claim', () => {
+  it('does not flag time phrases, still flags real ones', async () => {
+    const { checkBullet } = await import('../../api/_lib/checkBullet.js');
+    const src = 'I organized weekly study sessions before midterms. About 15 people came.';
+    expect(checkBullet('Organized weekly study sessions for 15 members leading up to midterms', src).flagged).toEqual([]);
+    expect(checkBullet('Led weekly study sessions for 15 members', src).flagged.join()).toMatch(/added 'Led'/);
+  });
+});

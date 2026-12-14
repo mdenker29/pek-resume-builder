@@ -30,7 +30,7 @@ export function extractNumbers(text) {
 
 // Words that claim a role, award, or result. Flagged unless the member's text contains one of the roots.
 const CLAIMS = [
-  { re: /\b(led|leads?|leading|leader(ship)?)\b/i, roots: ['lead', 'led', 'leader', 'ran ', 'run ', 'head', 'charge', 'captain', 'president', 'chair'] },
+  { re: /\b(led|leads?|leading(?!\s+(up|to)\b)|leader(ship)?)\b/i, roots: ['lead', 'led', 'leader', 'ran ', 'run ', 'head', 'charge', 'captain', 'president', 'chair'] },
   { re: /\b(spearhead(ed|s|ing)?)\b/i, roots: ['spearhead', 'lead', 'led', 'started', 'founded', 'launched', 'created', 'initiated'] },
   { re: /\b(manag(e|ed|es|ing|er))\b/i, roots: ['manag', 'ran ', 'run ', 'oversaw', 'oversee', 'supervis', 'in charge'] },
   { re: /\b(supervis(e|ed|es|ing|or))\b/i, roots: ['supervis', 'manag', 'oversaw', 'oversee'] },
