@@ -92,6 +92,8 @@ The original template PDFs are kept out of git on purpose (they contain real peo
 
 ## Deploying (Vercel) and checking AI usage
 
+**Live site:** https://pek-resume-builder-six.vercel.app (unlisted; share the link with the chapter). Every push to `main` redeploys it.
+
 Free on Vercel's Hobby plan. About 5 minutes. You paste the key yourself; it never goes in the repo.
 
 1. Go to **vercel.com** → **Sign up / Log in** → **Continue with GitHub**, using the `mdenker29` account.
