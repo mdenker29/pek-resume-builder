@@ -102,3 +102,13 @@ export const canCallAi = (r) => aiCallsToday(r) < CLIENT_DAILY_CAP;
 export function recordAiCall(r) {
   r.aiUsage = { date: todayKey(), calls: aiCallsToday(r) + 1 };
 }
+
+/** Approves every suggestion that wasn't flagged. Flagged ones still need a person to read the note. Returns how many. */
+export function approveAllUnflagged(r) {
+  let n = 0;
+  for (const [entryId, d] of Object.entries(r.drafts ?? {})) {
+    for (const b of d.bullets.filter((x) => !x.flagged)) { approveDraft(r, entryId, b.id); n++; }
+  }
+  return n;
+}
+export const unflaggedCount = (r) => Object.values(r.drafts ?? {}).reduce((n, d) => n + d.bullets.filter((b) => !b.flagged).length, 0);

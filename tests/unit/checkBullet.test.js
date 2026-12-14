@@ -60,3 +60,14 @@ describe('style rules', () => {
     expect(out[0].flagged).toBe(false);
   });
 });
+
+describe('padding words', () => {
+  it("flags describing words the member didn't use, but not ones they did", async () => {
+    const { checkBullet } = await import('../../api/_lib/checkBullet.js');
+    const src = 'I coach clients at the campus gym on strength programs, about 12 a week.';
+    expect(checkBullet('Coach 12 clients weekly at the campus gym on custom strength programs', src).flagged.join()).toMatch(/added 'custom'/);
+    expect(checkBullet('Successfully coach 12 clients weekly', src).flagged.join()).toMatch(/added 'successfully'/);
+    expect(checkBullet('Coach 12 clients weekly on customized programs', 'I make customized programs for 12 clients').flagged).toEqual([]);
+    expect(checkBullet('Coach 12 clients weekly on strength programs', src).flagged).toEqual([]);
+  });
+});

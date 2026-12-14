@@ -24,8 +24,8 @@ export default function Choice() {
           <span className="choice-desc">Add your experience and activities. AI can help turn your descriptions into bullet points if you want.</span>
         </button>
       </div>
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/info')}>Back</button>
+      <div className="actions step-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/info')}><Icon name="arrowLeft" size={16} /> Back</button>
       </div>
     </div>
   );

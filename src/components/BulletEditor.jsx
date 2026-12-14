@@ -1,9 +1,21 @@
 // Manual bullet editing for one entry: type, reorder, delete. These are the bullets that print.
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useLayoutEffect } from 'react';
 import { useResume } from '../state/store.jsx';
 import { addBullet, updateBullet, removeBullet, moveBullet, LONG_BULLET } from '../state/entries.js';
 import { newId } from '../state/defaults.js';
 import Icon from './Icon.jsx';
+
+// A textarea that grows to fit its text, so long bullets are never cut off.
+function AutoTextarea(props) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [props.value]);
+  return <textarea ref={ref} rows={1} {...props} />;
+}
 
 export default function BulletEditor({ entry }) {
   const { update } = useResume();
@@ -33,7 +45,7 @@ export default function BulletEditor({ entry }) {
             <span className="bullet-dot" aria-hidden="true">•</span>
             <div className="bullet-input">
               <label className="visually-hidden" htmlFor={`bullet-${b.id}`}>Bullet {i + 1}</label>
-              <textarea id={`bullet-${b.id}`} rows={b.text.length > 95 ? 2 : 1} value={b.text}
+              <AutoTextarea id={`bullet-${b.id}`} value={b.text}
                 placeholder="Start with an action verb: Organized, Built, Analyzed…"
                 onChange={(e) => update((r) => updateBullet(r, entry.id, b.id, e.target.value.replace(/\n/g, ' ')))}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />

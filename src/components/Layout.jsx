@@ -1,14 +1,16 @@
-// Dashboard shell: sidebar navigation (left), workspace (center), live preview panel (right).
-import { Outlet, useLocation, NavLink, Link } from 'react-router-dom';
-import { useState } from 'react';
+// Dashboard shell: sidebar (score + steps), top bar (save status, undo/redo, preview, download), workspace, live preview.
+import { Outlet, useLocation, NavLink, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useResume } from '../state/store.jsx';
-import { checklist } from '../lib/progress.js';
+import { checklist, resumeScore } from '../lib/progress.js';
 import PreviewPanel from './PreviewPanel.jsx';
 import Icon from './Icon.jsx';
 import { usePreview } from './PreviewModal.jsx';
 import { pendingStats } from '../state/drafts.js';
+import { useToast } from './Toast.jsx';
+import MoreMenu from './MoreMenu.jsx';
+import ScoreRing from './ScoreRing.jsx';
 
-// Each step gets its own color in the sidebar.
 const NAV = [
   { path: '/template', label: 'Template', icon: 'layout' },
   { path: '/info', label: 'Contact & education', icon: 'user', needs: 'template' },
@@ -22,10 +24,16 @@ const NAV = [
 // Routes that show the right-hand live preview panel
 const PREVIEW_ROUTES = { '/info': 'blank', '/choice': 'blank', '/build': 'full', '/review': 'full', '/skills': 'full' };
 
+// Typing in a field keeps the browser's own undo; elsewhere Ctrl/Cmd+Z undoes the last resume change.
+const isTextTarget = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
 export default function Layout() {
   const { pathname } = useLocation();
-  const { resume, saveStatus } = useResume();
-  const { items, percent, infoValid } = checklist(resume);
+  const navigate = useNavigate();
+  const { resume, saveStatus, undo, redo, canUndo, canRedo } = useResume();
+  const toast = useToast();
+  const { items, infoValid } = checklist(resume);
+  const { score, label, tips } = resumeScore(resume);
   const [previewOpen, setPreviewOpen] = useState(false);
   const { openPreview } = usePreview();
   const stats = pendingStats(resume);
@@ -36,7 +44,25 @@ export default function Layout() {
     '/review': resume.entries.some((e) => e.bullets.some((b) => b.source !== 'manual')) && reviewCount === 0,
     '/build': resume.entries.length > 0, '/skills': Object.values(resume.skills).some((v) => v.trim()) };
   // The blank path downloads from /blank; the Download nav item follows the member's chosen path.
-  const navPath = (n) => (n.path === '/download' && resume.path === 'blank' ? '/blank' : n.path);
+  const downloadPath = resume.path === 'blank' ? '/blank' : '/download';
+  const navPath = (n) => (n.path === '/download' ? downloadPath : n.path);
+
+  const doUndo = () => { if (undo()) toast('Undone'); };
+  const doRedo = () => { if (redo()) toast('Redone'); };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || isTextTarget(document.activeElement)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); doRedo(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // Close the slide-over preview when moving to another step
+  useEffect(() => { setPreviewOpen(false); }, [pathname]);
 
   return (
     <div className="shell">
@@ -46,11 +72,19 @@ export default function Layout() {
           <span className="brand-mark" aria-hidden="true"><Icon name="file" size={16} /></span>
           <span>PEK Resume Builder</span>
         </Link>
-        <div className="progress-block" aria-label={`Resume ${percent}% complete`}>
-          <div className="progress-top"><span>Progress</span><strong>{percent}%</strong></div>
-          <div className="progress-bar"><span style={{ width: `${percent}%` }} /></div>
+
+        <div className="score-card">
+          <ScoreRing value={score} />
+          <div className="score-text">
+            <span className="score-label">Resume score</span>
+            <strong>{label}</strong>
+            {tips[0]
+              ? <Link to={tips[0].route} className="score-tip">Next: {tips[0].text}</Link>
+              : <span className="score-tip done">Looks great. Download when ready.</span>}
+          </div>
         </div>
-        <nav>
+
+        <nav aria-label="Steps">
           <ol className="nav-list">
             {NAV.map((n, i) => {
               const open = unlocked(n);
@@ -59,7 +93,7 @@ export default function Layout() {
                 <li key={n.path}>
                   {open ? (
                     <NavLink to={navPath(n)} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                      <span className={`nav-num ${done ? 'done' : ''}`} aria-hidden="true">{done ? <Icon name="check" /> : i + 1}</span>
+                      <span className={`nav-num ${done ? 'done' : ''}`} aria-hidden="true">{done ? <Icon name="check" size={14} /> : i + 1}</span>
                       <span>{n.label}</span>
                       {n.path === '/review' && reviewCount > 0 && <span className="nav-count" aria-label={`${reviewCount} waiting`}>{reviewCount}</span>}
                       {done && <span className="visually-hidden"> (done)</span>}
@@ -76,37 +110,56 @@ export default function Layout() {
             })}
           </ol>
         </nav>
-        <div className="sidebar-actions">
-          <button type="button" className="btn btn-preview btn-block" onClick={() => openPreview({ tab: 'resume' })}>
-            <Icon name="eye" size={16} /> Preview resume
-          </button>
-          <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={() => openPreview({ tab: 'templates' })}>
-            <Icon name="layout" size={16} /> Compare templates
-          </button>
-        </div>
+
         <div className="sidebar-foot">
-          <p className={`save-status ${saveStatus}`} role="status" aria-live="polite">
-            <span className="dot" aria-hidden="true" />
-            {saveStatus === 'error' ? 'Not saved: storage full or blocked' : saveStatus === 'saving' ? 'Saving…' : 'Saved in this browser'}
-          </p>
           <p className="fineprint">
             Not affiliated with any employer. No guarantee of results. AI drafts are suggestions; you're responsible for what's on your resume.
           </p>
         </div>
       </aside>
 
-      <div className={`workspace ${previewMode ? 'with-preview' : ''}`}>
-        <main id="main" className="main" tabIndex={-1}>
-          <Outlet />
-        </main>
-        {previewMode && (
-          <>
-            <button type="button" className="btn btn-secondary preview-toggle" aria-expanded={previewOpen} onClick={() => setPreviewOpen((v) => !v)}>
-              <Icon name="eye" /> {previewOpen ? 'Hide preview' : 'Preview resume'}
+      <div className="content">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className={`save-status ${saveStatus}`} role="status" aria-live="polite">
+              <span className="dot" aria-hidden="true" />
+              {saveStatus === 'error' ? 'Not saved: storage full or blocked' : saveStatus === 'saving' ? 'Saving…'
+                : <><span className="hide-sm">Saved in this browser</span><span className="show-sm">Saved</span></>}
+            </span>
+          </div>
+          <div className="topbar-right">
+            <div className="btn-group" role="group" aria-label="History">
+              <button type="button" className="icon-btn" onClick={doUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
+              <button type="button" className="icon-btn" onClick={doRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="redo" /></button>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" aria-label="Compare templates" title="Compare templates" onClick={() => openPreview({ tab: 'templates' })}>
+              <Icon name="layout" size={16} /><span className="hide-sm">Templates</span>
             </button>
-            <PreviewPanel mode={previewMode} items={items} className={previewOpen ? 'open' : ''} />
-          </>
-        )}
+            <button type="button" className="btn btn-secondary btn-sm" aria-label="Preview resume" title="Preview resume" onClick={() => openPreview({ tab: 'resume' })}>
+              <Icon name="eye" size={16} /><span className="hide-sm">Preview</span>
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" aria-label="Download PDF" disabled={!infoValid}
+              title={infoValid ? undefined : 'Finish contact & education first'}
+              onClick={() => navigate(`${downloadPath}?print=1`)}>
+              <Icon name="download" size={16} /><span className="hide-xs">Download PDF</span>
+            </button>
+            <MoreMenu />
+          </div>
+        </header>
+
+        <div className={`workspace ${previewMode ? 'with-preview' : ''}`}>
+          <main id="main" className="main" tabIndex={-1}>
+            <Outlet />
+          </main>
+          {previewMode && (
+            <>
+              <button type="button" className="btn btn-secondary preview-toggle" aria-expanded={previewOpen} onClick={() => setPreviewOpen((v) => !v)}>
+                <Icon name="eye" /> {previewOpen ? 'Hide preview' : 'Live preview'}
+              </button>
+              <PreviewPanel mode={previewMode} items={items} tips={tips} className={previewOpen ? 'open' : ''} />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

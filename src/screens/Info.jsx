@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useResume } from '../state/store.jsx';
 import { validateInfo, formatPhone } from '../lib/validate.js';
 import { TextField, MonthYearField, yearRange } from '../components/fields.jsx';
+import Icon from '../components/Icon.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 
 const fid = (key) => `f-${key.replace('.', '-')}`;
@@ -109,9 +110,9 @@ export default function Info() {
         <TextField {...eduProps('coursework', 'Relevant coursework', { hint: 'Separate with commas.' })} />
       </fieldset>
 
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/template')}>Back</button>
-        <button type="submit" className="btn btn-primary">Continue</button>
+      <div className="actions step-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/template')}><Icon name="arrowLeft" size={16} /> Back</button>
+        <button type="submit" className="btn btn-primary">Continue <Icon name="arrowRight" size={16} /></button>
       </div>
     </form>
   );

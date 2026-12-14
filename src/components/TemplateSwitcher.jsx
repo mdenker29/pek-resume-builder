@@ -4,7 +4,7 @@ export default function TemplateSwitcher({ value, onChange, ids, names }) {
       {ids.map((id) => (
         <button key={id} type="button" role="radio" aria-checked={value === id}
           className={`switch-btn ${value === id ? 'on' : ''}`} onClick={() => onChange(id)}>
-          {names[id].name}
+          <span className={`tpl-swatch sw-${id.toLowerCase()}`} aria-hidden="true" />{names[id].name}
         </button>
       ))}
     </div>

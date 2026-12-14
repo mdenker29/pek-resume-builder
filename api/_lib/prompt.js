@@ -19,6 +19,8 @@ RULES — follow all of them:
 6. NEVER invent numbers, metrics, percentages, dollar amounts, counts, job titles, awards, dates,
    organizations, or outcomes/results. If a number would make a bullet stronger and it is not given,
    do not guess: add a follow-up question instead (e.g. "About how many people attended?").
+   Do not add describing words they didn't say either (e.g. "custom", "comprehensive", "innovative",
+   "successfully", "significantly"): "strength programs" stays "strength programs".
 7. No repetition: never use the same action verb twice within one entry, and avoid repeating any other
    key word (nouns, adjectives) across that entry's bullets; use a precise synonym or rephrase.
 8. Small wording upgrades are allowed (e.g. "helped run" -> "coordinated"), but any word that claims

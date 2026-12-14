@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useResume } from '../state/store.jsx';
 import { SECTION_TYPES } from '../state/defaults.js';
 import { moveEntry, removeEntry, validateEntry, MAX_DESCRIPTION } from '../state/entries.js';
+import { useToast } from './Toast.jsx';
+import { newId } from '../state/defaults.js';
 import { formatDateRange } from '../lib/dates.js';
 import { TextField, MonthYearField, TextArea, SelectField, yearRange } from './fields.jsx';
 import BulletEditor from './BulletEditor.jsx';
@@ -13,8 +15,9 @@ import { Link } from 'react-router-dom';
 const THIS_YEAR = new Date().getFullYear();
 const SECTION_LABELS = { Experience: 'Experience (jobs, internships)', Leadership: 'Leadership', Activities: 'Activities', Research: 'Research', Volunteering: 'Volunteering', custom: 'Custom section…' };
 
-export default function EntryCard({ entry, index, count, open, onToggle, showErrors }) {
-  const { resume, update } = useResume();
+export default function EntryCard({ entry, index, count, open, onToggle, onDuplicated, showErrors }) {
+  const { resume, update, undo } = useResume();
+  const toast = useToast();
   const pending = resume.drafts?.[entry.id]?.bullets.length ?? 0;
   const [touched, setTouched] = useState({});
   const errs = validateEntry(entry);
@@ -45,8 +48,15 @@ export default function EntryCard({ entry, index, count, open, onToggle, showErr
             onClick={() => update((r) => moveEntry(r, entry.id, -1))}><Icon name="arrowUp" size={16} /></button>
           <button type="button" className="icon-btn" aria-label={`Move ${title} down`} disabled={index === count - 1}
             onClick={() => update((r) => moveEntry(r, entry.id, 1))}><Icon name="arrowDown" size={16} /></button>
-          <button type="button" className="icon-btn danger" aria-label={`Delete ${title}`}
-            onClick={() => { if (window.confirm(`Delete "${title}" and its bullets?`)) update((r) => removeEntry(r, entry.id)); }}>
+          <button type="button" className="icon-btn" aria-label={`Duplicate ${title}`} title="Duplicate"
+            onClick={() => {
+              const copy = { ...structuredClone(entry), id: newId('e'), bullets: entry.bullets.map((b) => ({ ...b, id: newId('b') })) };
+              update((r) => { r.entries.splice(r.entries.findIndex((e) => e.id === entry.id) + 1, 0, copy); });
+              onDuplicated?.(copy.id);
+              toast(`Duplicated ${title}`);
+            }}><Icon name="copy" size={16} /></button>
+          <button type="button" className="icon-btn danger" aria-label={`Delete ${title}`} title="Delete"
+            onClick={() => { update((r) => removeEntry(r, entry.id)); toast(`Deleted ${title}`, 'ok', { label: 'Undo', onClick: undo }); }}>
             <Icon name="trash" size={16} />
           </button>
         </div>

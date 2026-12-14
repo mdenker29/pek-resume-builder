@@ -65,7 +65,7 @@ export default function Build() {
           <AiNotice used={aiCallsToday(resume)} cap={CLIENT_DAILY_CAP} />
         </div>
         <div className="ai-panel-side">
-          <button type="button" className="btn btn-ai" onClick={onDraft} disabled={!ready.length || busy === 'all'}>
+          <button type="button" className="btn btn-primary btn-lg" onClick={onDraft} disabled={!ready.length || busy === 'all'}>
             {busy === 'all' ? <><span className="spinner" aria-hidden="true" /> Drafting…</> : <><Icon name="edit" /> Draft my bullets</>}
           </button>
           <p className="small">
@@ -95,12 +95,21 @@ export default function Build() {
           <p className="muted">Anything counts: jobs, internships, chapter roles, research, clubs, volunteering, teams.</p>
         </div>
       ) : (
+        <>
+        <div className="list-toolbar">
+          <span className="muted small">{entries.length} entr{entries.length === 1 ? 'y' : 'ies'} · {entries.reduce((n, e) => n + e.bullets.filter((b) => b.text.trim()).length, 0)} bullets</span>
+          <div className="list-toolbar-btns">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpenIds(new Set(entries.map((e) => e.id)))}><Icon name="expand" size={16} /> Expand all</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpenIds(new Set())}><Icon name="collapse" size={16} /> Collapse all</button>
+          </div>
+        </div>
         <ol className="entry-list">
           {entries.map((e, i) => (
             <EntryCard key={e.id} entry={e} index={i} count={entries.length} open={openIds.has(e.id)}
-              onToggle={() => toggle(e.id)} showErrors={showErrors} />
+              onToggle={() => toggle(e.id)} showErrors={showErrors} onDuplicated={(id) => setOpenIds((s) => new Set(s).add(id))} />
           ))}
         </ol>
+        </>
       )}
 
       <div className="quick-add" aria-label="Add an entry">
@@ -110,11 +119,11 @@ export default function Build() {
         ))}
       </div>
 
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/choice')}>Back</button>
+      <div className="actions step-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/choice')}><Icon name="arrowLeft" size={16} /> Back</button>
         {stats.pending + stats.questions > 0
-          ? <button type="button" className="btn btn-primary" onClick={() => navigate('/review')}>Review AI suggestions</button>
-          : <button type="button" className="btn btn-primary" onClick={onContinue}>Continue to skills</button>}
+          ? <button type="button" className="btn btn-primary" onClick={() => navigate('/review')}>Review AI suggestions <Icon name="arrowRight" size={16} /></button>
+          : <button type="button" className="btn btn-primary" onClick={onContinue}>Continue to skills <Icon name="arrowRight" size={16} /></button>}
       </div>
     </div>
   );

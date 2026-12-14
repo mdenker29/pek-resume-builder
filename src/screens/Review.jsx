@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useResume } from '../state/store.jsx';
-import { pendingStats, hasPending, aiCallsToday, CLIENT_DAILY_CAP } from '../state/drafts.js';
+import { pendingStats, hasPending, aiCallsToday, CLIENT_DAILY_CAP, approveAllUnflagged, unflaggedCount } from '../state/drafts.js';
 import { useDrafting } from '../lib/useDrafting.js';
 import DraftCard from '../components/DraftCard.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -9,7 +9,8 @@ import Icon from '../components/Icon.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 export default function Review() {
-  const { resume } = useResume();
+  const { resume, update, undo } = useResume();
+  const unflagged = unflaggedCount(resume);
   const navigate = useNavigate();
   const toast = useToast();
   const { redraftEntry, busy, error, clearError } = useDrafting();
@@ -25,16 +26,21 @@ export default function Review() {
   return (
     <div className="screen">
       <PageHeader step="Step 5 of 7" title="Review AI suggestions"
-        actions={<button type="button" className="btn btn-primary" onClick={() => navigate('/skills')}>Continue to skills</button>}>
+        actions={unflagged > 1 && (
+          <button type="button" className="btn btn-secondary" onClick={() => {
+            update((r) => { approveAllUnflagged(r); });
+            toast(`Approved ${unflagged} suggestions`, 'ok', { label: 'Undo', onClick: undo });
+          }}><Icon name="check" size={16} /> Approve all unflagged ({unflagged})</button>
+        )}>
         Approve, edit or reject each suggestion. Nothing goes on your resume until you approve it. Highlighted bullets go
         beyond what you wrote; read the note before approving.
       </PageHeader>
 
       <div className="stat-row">
-        <div className="stat stat-blue"><span className="stat-num">{stats.pending}</span><span>to review</span></div>
-        <div className="stat stat-amber"><span className="stat-num">{stats.flagged}</span><span>flagged</span></div>
-        <div className="stat stat-purple"><span className="stat-num">{stats.questions}</span><span>questions</span></div>
-        <div className="stat stat-green"><span className="stat-num">{stats.approved}</span><span>approved</span></div>
+        <div className="stat stat-blue"><span className="stat-num">{stats.pending}</span><span className="stat-label">To review</span></div>
+        <div className="stat stat-amber"><span className="stat-num">{stats.flagged}</span><span className="stat-label">Flagged</span></div>
+        <div className="stat stat-slate"><span className="stat-num">{stats.questions}</span><span className="stat-label">Questions</span></div>
+        <div className="stat stat-green"><span className="stat-num">{stats.approved}</span><span className="stat-label">Approved</span></div>
       </div>
 
       <AiNotice used={aiCallsToday(resume)} cap={CLIENT_DAILY_CAP} />
@@ -62,6 +68,11 @@ export default function Review() {
           <div className="draft-cards">{touched.map((e) => <DraftCard key={e.id} entry={e} draft={null} onRedo={redo} busy={busy === e.id} />)}</div>
         </details>
       )}
+
+      <div className="actions step-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/build')}><Icon name="arrowLeft" size={16} /> Experience</button>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('/skills')}>Continue to skills <Icon name="arrowRight" size={16} /></button>
+      </div>
     </div>
   );
 }

@@ -17,6 +17,16 @@ Pick one of three templates, fill in your info, then download a blank template, 
 | 3. `/api/draft`, AI review/approval, flags, follow-ups, limits | ✅ done |
 | 4. Final preview with in-place editing, accessibility, deploy | ✅ done, live on Vercel with real Gemini |
 
+## What members can do
+
+- **Resume score (0–100)** in the sidebar, with the single most useful next fix. It's plain rules, no AI: completeness, plus bullet quality (weak openers, "I/my", long bullets, missing numbers, entries with only one bullet). "How to improve" in the live preview lists the top fixes, each linking to the right step.
+- **Top bar on every step:** save status, **Undo / Redo** (also Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z; inside a text field those keys keep the field's own undo), Compare templates, Preview, and **Download PDF**.
+- **More menu:** save a **backup file** (`First_Last_Resume_backup.json`) to keep a copy or move to another computer, load one back in, or **Start over**. Loading or starting over asks first and can be undone.
+- **Experience:** Expand all / Collapse all, **Duplicate** an entry, delete with an **Undo** button in the notification, and bullet boxes that grow as you type.
+- **Review:** **Approve all unflagged** in one click. Flagged suggestions still need you to read the note.
+- **Final page:** click any text to edit it in place (see Tests).
+- A sticky **Back / Continue** bar at the bottom of each step.
+
 ## Run it locally
 
 Needs Node 20+.
@@ -39,11 +49,12 @@ Open http://localhost:5173.
 npm test
 ```
 Unit tests (Vitest), including:
-- **AI safety:** invented numbers, titles, awards and results get flagged by code (not just by the model); the system prompt contains every rule (STAR, strong action verb, tense, numbers first, no repetition, never invent, flag extrapolation, strict JSON).
+- **AI safety:** invented numbers, titles, awards and results get flagged by code (not just by the model), and so do padding words the member never used ("custom", "successfully", "comprehensive"…); the system prompt contains every rule (STAR, strong action verb, tense, numbers first, no repetition, never invent, flag extrapolation, strict JSON).
 - **Approval:** nothing unapproved reaches the resume; Approve / Edit / Reject do exactly that; follow-up answers become facts for the redraft.
 - **Privacy:** only id, role title, current/past, description and follow-up answers are sent; no contact info, organization, dates or location; the server logs no resume content.
 - **Limits:** per-minute 429 → one retry → "AI is busy"; daily quota → "back tomorrow"; garbled JSON → one retry → friendly error; per-visitor rate limit; origin check; input caps; per-browser daily cap; chapter passcode.
 - **In-place editing:** on the final preview you click any text and edit it there. Editing an approved AI bullet marks it as yours. Enter starts a new bullet, an emptied bullet is deleted, bad phone, email or GPA values are rejected with a message, and the print copy has no editable fields.
+- **Dashboard:** undo/redo (a typing burst is one step, each click is its own step), backup file round-trip and rejection of other files, the resume score and its tips, Approve all unflagged, Duplicate, and delete with Undo.
 - Plus dates, form validation, saving and reload, all three templates, entries and bullets, the one-page warning, toggles, and the secret scanner.
 
 ```bash

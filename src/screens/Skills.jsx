@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useResume } from '../state/store.jsx';
 import { TextField } from '../components/fields.jsx';
+import Icon from '../components/Icon.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 
 export default function Skills() {
@@ -31,9 +32,9 @@ export default function Skills() {
         <TextField id="skills-activities" label="Activities" value={resume.skills.activities} onChange={set('activities')}
           placeholder="Club Baseball, Pre-Med Society" hint="Only the Navy Classic template prints this line." />
       </fieldset>
-      <div className="actions">
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/build')}>Back to experience</button>
-        <button type="button" className="btn btn-primary" onClick={() => navigate('/download')}>Review & download</button>
+      <div className="actions step-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => navigate('/build')}><Icon name="arrowLeft" size={16} /> Experience</button>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('/download')}>Review & download <Icon name="arrowRight" size={16} /></button>
       </div>
     </div>
   );

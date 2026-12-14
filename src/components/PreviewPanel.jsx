@@ -9,7 +9,7 @@ import PageFit from './PageFit.jsx';
 import Icon from './Icon.jsx';
 import { usePreview } from './PreviewModal.jsx';
 
-export default function PreviewPanel({ mode, items, className = '' }) {
+export default function PreviewPanel({ mode, items, tips = [], className = '' }) {
   const { resume, update } = useResume();
   const { openPreview } = usePreview();
   const [fill, setFill] = useState(null);
@@ -32,6 +32,16 @@ export default function PreviewPanel({ mode, items, className = '' }) {
         </button>
         <PageFit fill={fill} />
       </div>
+      {tips.length > 0 && (
+        <div className="panel">
+          <h2>How to improve</h2>
+          <ul className="tips">
+            {tips.slice(0, 4).map((t) => (
+              <li key={t.text}><Link to={t.route}>{t.text}</Link><Icon name="arrowRight" size={14} /></li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="panel">
         <h2>Checklist</h2>
         <ul className="checklist">

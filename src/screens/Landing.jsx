@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { TEMPLATES, TEMPLATE_IDS } from '../templates/configs.js';
 import { useResume } from '../state/store.jsx';
 import { sampleResume } from '../state/defaults.js';
 import Resume from '../templates/Resume.jsx';
@@ -15,6 +16,7 @@ const FEATURES = [
 export default function Landing() {
   const { resume } = useResume();
   const sample = useMemo(sampleResume, []);
+  const [tpl, setTpl] = useState('A');
   const canContinue = resume.templateId && resume.lastRoute && resume.lastRoute !== '/';
   return (
     <div className="landing">
@@ -30,14 +32,28 @@ export default function Landing() {
             <Link className="btn btn-primary btn-lg" to="/template">Let's jump in</Link>
             {canContinue && <Link className="btn btn-secondary btn-lg" to={resume.lastRoute}>Continue where I left off</Link>}
           </div>
+          <ol className="how-steps" aria-label="How it works">
+            <li><span>1</span>Pick a template</li>
+            <li><span>2</span>Add your info and experience</li>
+            <li><span>3</span>Approve bullets, download PDF</li>
+          </ol>
           <ul className="features">
             {FEATURES.map(([icon, title, text]) => (
               <li key={title}><span className="feature-icon"><Icon name={icon} /></span><div><strong>{title}</strong><span>{text}</span></div></li>
             ))}
           </ul>
         </div>
-        <div className="hero-preview" aria-hidden="true">
-          <ScaledPage maxWidth={430}><Resume resume={sample} templateId="A" /></ScaledPage>
+        <div className="hero-side">
+          <div className="switcher hero-switch" role="radiogroup" aria-label="Preview a template">
+            {TEMPLATE_IDS.map((id) => (
+              <button key={id} type="button" role="radio" aria-checked={tpl === id} className={`switch-btn ${tpl === id ? 'on' : ''}`} onClick={() => setTpl(id)}>
+                <span className={`tpl-swatch sw-${id.toLowerCase()}`} aria-hidden="true" />{TEMPLATES[id].name}
+              </button>
+            ))}
+          </div>
+          <div className="hero-preview">
+            <ScaledPage maxWidth={430} label={`Sample resume in the ${TEMPLATES[tpl].name} template`}><Resume resume={sample} templateId={tpl} /></ScaledPage>
+          </div>
         </div>
       </main>
       <footer className="landing-foot">

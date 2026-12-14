@@ -44,8 +44,16 @@ const CLAIMS = [
   { re: /\b(improv(e|ed|es|ing|ement))\b/i, roots: ['improv', 'better', 'faster', 'easier', 'streamlin', 'fix'] },
 ];
 
-const WEAK_OPENERS = ['helped', 'help', 'helping', 'worked', 'working', 'assisted', 'assist', 'assisting', 'responsible', 'participated', 'participating', 'was', 'did', 'tasked', 'involved', 'tried'];
-const FIRST_PERSON = /\b(i|i'm|i've|my|me|we|our|us)\b/i;
+// Padding words that make a claim sound bigger than what was said ("custom programs", "successfully launched").
+// Flagged when the member didn't use the word (or its stem) themselves.
+const EMBELLISH = ['custom', 'customized', 'tailored', 'personalized', 'comprehensive', 'innovative', 'strategic', 'strategically',
+  'successfully', 'significantly', 'substantially', 'dramatically', 'effectively', 'efficiently', 'extensive', 'extensively',
+  'high-impact', 'high-quality', 'critical', 'key', 'robust', 'dynamic', 'cutting-edge', 'award-winning', 'expert', 'advanced',
+  'complex', 'large-scale', 'multiple', 'numerous', 'various', 'diverse', 'data-driven', 'measurable'];
+const stem = (w) => w.replace(/-/g, ' ').replace(/(ally|ly|ized|ised|ed|ive)$/, '');
+
+export const WEAK_OPENERS = ['helped', 'help', 'helping', 'worked', 'working', 'assisted', 'assist', 'assisting', 'responsible', 'participated', 'participating', 'was', 'did', 'tasked', 'involved', 'tried'];
+export const FIRST_PERSON = /\b(i|i'm|i've|my|me|we|our|us)\b/i;
 export const MAX_BULLET_CHARS = 220;
 
 const firstWord = (t) => (t.trim().match(/^[A-Za-z][A-Za-z'-]*/)?.[0] ?? '').toLowerCase();
@@ -67,6 +75,10 @@ export function checkBullet(text, source) {
   for (const c of CLAIMS) {
     const m = text.match(c.re);
     if (m && !c.roots.some((r) => src.includes(r))) flagged.push(`added '${m[0]}', which goes beyond what you wrote; ok?`);
+  }
+  const words = text.toLowerCase().match(/[a-z]+(?:-[a-z]+)*/g) ?? [];
+  for (const w of new Set(words)) {
+    if (EMBELLISH.includes(w) && !src.includes(stem(w))) flagged.push(`added '${w}', a describing word you didn't use; keep it only if it's true`);
   }
 
   const w = firstWord(text);

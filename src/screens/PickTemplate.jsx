@@ -43,10 +43,10 @@ export default function PickTemplate() {
           );
         })}
       </div>
-      <div className="actions">
+      <div className="actions step-actions">
         <button className="btn btn-secondary" type="button" onClick={() => openPreview({ tab: 'templates' })}><Icon name="layout" size={16} /> Compare side by side</button>
         <button className="btn btn-primary" type="button" disabled={!resume.templateId} onClick={() => navigate('/info')}>
-          Continue
+          Continue <Icon name="arrowRight" size={16} />
         </button>
         {!resume.templateId && <p className="hint">Choose a template to continue.</p>}
       </div>

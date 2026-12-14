@@ -1,6 +1,6 @@
 // Download page for both paths. mode "blank": header + education with empty labeled sections. mode "full": everything.
-import { useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useCallback, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useResume } from '../state/store.jsx';
 import { TEMPLATES, TEMPLATE_IDS } from '../templates/configs.js';
 import Resume from '../templates/Resume.jsx';
@@ -17,7 +17,12 @@ import { useToast } from '../components/Toast.jsx';
 export default function Download({ mode }) {
   const { resume, update } = useResume();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [tipOpen, setTipOpen] = useState(false);
+  // The top bar's "Download PDF" links here with ?print=1: open the save-as-PDF steps right away.
+  useEffect(() => {
+    if (params.get('print') === '1') { setTipOpen(true); setParams({}, { replace: true }); }
+  }, [params, setParams]);
   const [fill, setFill] = useState(null);
   const onMeasure = useCallback((f) => setFill(f), []);
   const id = resume.templateId;
@@ -35,8 +40,7 @@ export default function Download({ mode }) {
 
   return (
     <div className="screen">
-      <PageHeader step={blank ? 'Download' : 'Step 7 of 7'} title={blank ? 'Your blank template' : 'Review & download'}
-        actions={<button type="button" className="btn btn-primary" onClick={() => setTipOpen(true)}><Icon name="download" /> Download PDF</button>}>
+      <PageHeader step={blank ? 'Download' : 'Step 7 of 7'} title={blank ? 'Your blank template' : 'Review & download'}>
         {blank
           ? 'Header and education filled in; the other sections are labeled and empty. The gray "add your entries here" text won\'t appear in the PDF.'
           : 'Click any text on the page to fix it right there. Switch templates freely; everything carries over. Check the page-fit meter, then download.'}

@@ -5,7 +5,7 @@ export const STORAGE_KEY = 'pek-resume';
 export const BACKUP_KEY = 'pek-resume:backup';
 
 /** Upgrades older saved shapes. Add a case per schema bump. */
-function migrate(data) {
+export function migrate(data) {
   // v1 is the first version. Fill any missing keys from the defaults so older saves never crash.
   const base = emptyResume();
   return {
@@ -49,4 +49,20 @@ export function saveResume(resume, storage = globalThis.localStorage) {
   } catch {
     return false; // full or blocked; the UI shows "Not saved"
   }
+}
+
+/** Backup file: the whole resume as JSON, so members can move it to another browser or keep a copy. */
+export function toBackupFile(resume) {
+  return JSON.stringify({ app: 'pek-resume-builder', ...resume }, null, 2);
+}
+/** Reads a backup file's text. Returns the resume, or throws an Error with a friendly message. */
+export function fromBackupFile(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error("That file isn't a resume backup."); }
+  if (!data || typeof data !== 'object' || data.app !== 'pek-resume-builder' || typeof data.schemaVersion !== 'number') {
+    throw new Error("That file isn't a resume backup from this site.");
+  }
+  if (data.schemaVersion > SCHEMA_VERSION) throw new Error('That backup is from a newer version of the site. Refresh the page and try again.');
+  const { app, ...rest } = data; // eslint-disable-line no-unused-vars
+  return migrate(rest);
 }
