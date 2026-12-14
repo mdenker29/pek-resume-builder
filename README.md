@@ -15,7 +15,7 @@ Pick one of three templates, fill in your info, then download a blank template, 
 | 1. Template picker, info form, 3 templates, blank-template PDF | ✅ done |
 | 2. Entries, manual bullets, full PDF, one-page warning | ✅ done |
 | 3. `/api/draft`, AI review/approval, flags, follow-ups, limits | ✅ done |
-| 4. Final preview with in-place editing, accessibility, deploy | ✅ built; deploy is on you (below) |
+| 4. Final preview with in-place editing, accessibility, deploy | ✅ done, live on Vercel with real Gemini |
 
 ## Run it locally
 
@@ -103,7 +103,7 @@ Free on Vercel's Hobby plan. About 5 minutes. You paste the key yourself; it nev
 5. Click **Deploy**. When it finishes, click the preview image to open the site. The URL looks like `pek-resume-builder-xxxx.vercel.app`. That's the unlisted link to share.
 6. **Test it:** fill in a short resume, add one entry with a description, then click **Draft my bullets**. Real Gemini bullets should appear on the review screen within a few seconds.
 
-**Changing settings later:** go to Vercel → the project → **Settings → Environment Variables**, edit the value, then **Deployments → ⋯ → Redeploy**. Variables only apply to new deployments.
+**Changing settings later:** go to Vercel → the project → **Settings → Environments → Production → Environment Variables** (newer Vercel menus; older ones have **Settings → Environment Variables**), edit the value, then **Deployments → ⋯ → Redeploy**. Variables only apply to new deployments.
 **Updates:** every push to `main` on GitHub redeploys automatically.
 
 **Is it working?** In Vercel, open the project → **Logs**. Each AI call logs one line, such as `[draft] status=200 code= entries=3 ms=1800 mode=gemini`. No resume text is ever logged. If you see `code=not_configured`, the key is missing; add it and redeploy.
