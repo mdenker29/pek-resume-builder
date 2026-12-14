@@ -149,7 +149,9 @@ describe('Gemini 429 classification', () => {
 
 describe('system prompt contains every rule from the brief', () => {
   it.each([
-    ['action verb', /strong, specific action verb/],
+    ['action verb', /STRONG VERB FIRST, ALWAYS/],
+    ['no weak openers', /Never start with weak openers: "Helped"/],
+    ['embellish within the truth', /MAKE IT AS IMPRESSIVE AS THE TRUTH ALLOWS[\s\S]*Embellish the wording,\s+never the facts/],
     ['tense', /past tense if isCurrent\s+is false and present tense/],
     ['STAR', /STAR method/],
     ['numbers first', /Prioritize numbers/],
@@ -157,6 +159,7 @@ describe('system prompt contains every rule from the brief', () => {
     ['never invent', /NEVER invent numbers, metrics/],
     ['follow-up instead of guessing', /add a follow-up question instead/],
     ['no repetition', /never use the same action verb twice/],
+    ['flag every stretch', /Flag every stretch/],
     ['flag extrapolation', /MUST set flagged=true/],
     ['one or two lines', /one line .* two lines/s],
     ['ranked', /most to least impressive/],

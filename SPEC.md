@@ -192,6 +192,8 @@ It never sees name, email, phone, address, links, organization, dates or locatio
 
 ### 6.2 System prompt (draft)
 
+> **Current version lives in `api/_lib/prompt.js`.** Updated per the owner: a strong verb first, always (with a verb bank), and "make it as impressive as the truth allows": embellish the wording, never the facts. Every stretch beyond what the member wrote is flagged for them to approve or edit. Numbers, titles, awards and results are still never invented.
+
 ```
 You turn a college student's own description of an activity into resume bullet points.
 
