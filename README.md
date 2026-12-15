@@ -24,6 +24,8 @@ Pick one of three templates, fill in your info, then download a blank template, 
 - **More menu:** save a **backup file** (`First_Last_Resume_backup.json`) to keep a copy or move to another computer, load one back in, or **Start over**. Loading or starting over asks first and can be undone.
 - **Experience:** Expand all / Collapse all, **Duplicate** an entry, delete with an **Undo** button in the notification, and bullet boxes that grow as you type.
 - **Review:** **Approve all unflagged** in one click. Flagged suggestions still need you to read the note.
+- **Import a resume** (home page, template picker, or More menu): drop in a PDF or Word (.docx) file, or paste the text. It's read in the browser, never uploaded or sent to the AI. Members pick which positions to bring in, then replace their resume (one Undo brings the old one back) or add the positions to it. Handles one- and two-column layouts, bullets with or without bullet characters, "Role | Org" or "Org, Role" heads, dates like "May 2025 – Present", "Jun – Aug 2026", "05/2025" or "2022 – 2026", and locations anywhere on the line. Scanned image PDFs have no text to read, so those members paste the text instead.
+- **Replace a position:** the Replace button on an experience card clears it for a different position in the same spot (with Undo).
 - **Final page:** click any text to edit it in place (see Tests).
 - A sticky **Back / Continue** bar at the bottom of each step.
 
@@ -55,6 +57,7 @@ Unit tests (Vitest), including:
 - **Limits:** per-minute 429 → one retry → "AI is busy"; daily quota → "back tomorrow"; garbled JSON → one retry → friendly error; per-visitor rate limit; origin check; input caps; per-browser daily cap; chapter passcode.
 - **In-place editing:** on the final preview you click any text and edit it there. Editing an approved AI bullet marks it as yours. Enter starts a new bullet, an emptied bullet is deleted, bad phone, email or GPA values are rejected with a message, and the print copy has no editable fields.
 - **Dashboard:** undo/redo (a typing burst is one step, each click is its own step), backup file round-trip and rejection of other files, the resume score and its tips, Approve all unflagged, Duplicate, and delete with Undo.
+- **Import:** fictional resumes in seven layouts (classic, "Role | Org", dates on the left, numeric dates, indent-only bullets, two columns, a Word file with list bullets) plus pasted text go through the same reader the Import screen uses, with exact checks on name, contact, school, degree, major, minor, GPA, dates, positions and bullet counts. The fixtures are in `tests/fixtures/import` and are rebuilt with `node scripts/make-import-fixtures.mjs` and `python3 scripts/make-import-fixtures-docx.py`. Everyone in them is made up.
 - Plus dates, form validation, saving and reload, all three templates, entries and bullets, the one-page warning, toggles, and the secret scanner.
 
 ```bash

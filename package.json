@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@fontsource/tinos": "^5.3.1",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -31,7 +33,6 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.14.1",
     "jsdom": "^31.2.0",
-    "pdfjs-dist": "^6.5.438",
     "simple-git-hooks": "^2.14.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"

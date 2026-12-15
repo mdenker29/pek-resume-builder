@@ -61,6 +61,9 @@ export default function MoreMenu() {
       </button>
       {open && (
         <div className="more-menu">
+          <button type="button" onClick={() => { setOpen(false); navigate('/import'); }}>
+            <Icon name="file" size={16} /><span><strong>Import a resume</strong><small>Start from a PDF or Word file you already have.</small></span>
+          </button>
           <button type="button" onClick={saveBackup}>
             <Icon name="save" size={16} /><span><strong>Save a backup file</strong><small>Keep a copy, or move your resume to another computer.</small></span>
           </button>

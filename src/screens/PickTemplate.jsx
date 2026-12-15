@@ -21,6 +21,11 @@ export default function PickTemplate() {
       <PageHeader step="Step 1 of 7" title="Choose a template">
         All three are one-page, single-column and readable by applicant tracking systems. You can switch any time without losing anything.
       </PageHeader>
+      <button type="button" className="import-banner" onClick={() => navigate('/import')}>
+        <Icon name="upload" size={18} />
+        <span><strong>Already have a resume?</strong> Import a PDF or Word file and edit it here instead of starting from scratch.</span>
+        <Icon name="arrowRight" size={16} />
+      </button>
       <div className="template-grid" role="radiogroup" aria-label="Resume templates">
         {TEMPLATE_IDS.map((id) => {
           const t = TEMPLATES[id];

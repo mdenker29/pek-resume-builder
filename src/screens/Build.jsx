@@ -106,7 +106,8 @@ export default function Build() {
         <ol className="entry-list">
           {entries.map((e, i) => (
             <EntryCard key={e.id} entry={e} index={i} count={entries.length} open={openIds.has(e.id)}
-              onToggle={() => toggle(e.id)} showErrors={showErrors} onDuplicated={(id) => setOpenIds((s) => new Set(s).add(id))} />
+              onToggle={() => toggle(e.id)} showErrors={showErrors} onDuplicated={(id) => setOpenIds((s) => new Set(s).add(id))}
+              onReplaced={(id) => { setOpenIds((s) => new Set(s).add(id)); setTimeout(() => document.getElementById(`entry-${id}-organization`)?.focus(), 60); }} />
           ))}
         </ol>
         </>

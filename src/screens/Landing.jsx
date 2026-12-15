@@ -164,8 +164,11 @@ export default function Landing() {
             <p className="hero-lede">Pick a template, add your info, and turn rough notes into strong bullets you approve. Download a clean one-page PDF in about 15 minutes.</p>
             <div className="landing-actions">
               <Link className="btn btn-primary btn-lg" to="/template">Let's jump in <Icon name="arrowRight" size={18} /></Link>
-              {canContinue && <Link className="btn btn-secondary btn-lg" to={resume.lastRoute}>Continue where I left off</Link>}
+              {canContinue
+                ? <Link className="btn btn-secondary btn-lg" to={resume.lastRoute}>Continue where I left off</Link>
+                : <Link className="btn btn-secondary btn-lg" to="/import"><Icon name="upload" size={18} /> Import my resume</Link>}
             </div>
+            {canContinue && <p className="hero-import"><Link to="/import"><Icon name="upload" size={14} /> Have a resume already? Import it</Link></p>}
             <ul className="stat-strip">
               {STATS.map(([n, t]) => <li key={t}><strong>{n}</strong><span>{t}</span></li>)}
             </ul>

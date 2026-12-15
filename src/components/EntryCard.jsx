@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
 const THIS_YEAR = new Date().getFullYear();
 const SECTION_LABELS = { Experience: 'Experience (jobs, internships)', Leadership: 'Leadership', Activities: 'Activities', Research: 'Research', Volunteering: 'Volunteering', custom: 'Custom section…' };
 
-export default function EntryCard({ entry, index, count, open, onToggle, onDuplicated, showErrors }) {
+export default function EntryCard({ entry, index, count, open, onToggle, onDuplicated, onReplaced, showErrors }) {
   const { resume, update, undo } = useResume();
   const toast = useToast();
   const pending = resume.drafts?.[entry.id]?.bullets.length ?? 0;
@@ -55,6 +55,16 @@ export default function EntryCard({ entry, index, count, open, onToggle, onDupli
               onDuplicated?.(copy.id);
               toast(`Duplicated ${title}`);
             }}><Icon name="copy" size={16} /></button>
+          <button type="button" className="icon-btn" aria-label={`Replace ${title} with a different position`} title="Replace with a different position"
+            onClick={() => {
+              update((r) => {
+                const e = r.entries.find((x) => x.id === entry.id);
+                Object.assign(e, { organization: '', role: '', location: '', start: { month: null, year: null }, end: { month: null, year: null }, description: '', followUps: [], bullets: [] });
+                if (r.drafts) delete r.drafts[entry.id];
+              });
+              onReplaced?.(entry.id);
+              toast(`Cleared ${title}. Fill in the new position in the same spot.`, 'ok', { label: 'Undo', onClick: undo });
+            }}><Icon name="refresh" size={16} /></button>
           <button type="button" className="icon-btn danger" aria-label={`Delete ${title}`} title="Delete"
             onClick={() => { update((r) => removeEntry(r, entry.id)); toast(`Deleted ${title}`, 'ok', { label: 'Undo', onClick: undo }); }}>
             <Icon name="trash" size={16} />
