@@ -13,6 +13,7 @@ export function migrate(data) {
     contact: { ...base.contact, ...data.contact },
     skills: { ...base.skills, ...data.skills },
     options: { ...base.options, ...data.options },
+    target: { ...base.target, ...data.target },
     education: Array.isArray(data.education) && data.education.length
       ? data.education.map((e) => ({ ...base.education[0], hasMinor: !!(e.minor ?? '').trim(), ...e }))
       : base.education,

@@ -166,3 +166,32 @@ describe('system prompt contains every rule from the brief', () => {
     ['strict JSON', /Output only JSON/],
   ])('%s', (_, re) => expect(SYSTEM_PROMPT).toMatch(re));
 });
+
+describe('/api/draft tailoring for a job', () => {
+  it('passes only the keywords to Gemini and flags keywords the member never mentioned', async () => {
+    const tailored = { entries: [{ id: 'e1', bullets: [
+      { text: 'Organized weekly study sessions for 15 chapter members before midterms', flagged: false, flagNote: '' },
+      { text: 'Coordinated peer tutoring with a focus on customer service', flagged: false, flagNote: '' },
+    ], followUpQuestions: [] }] };
+    const fetch = vi.fn(async () => geminiOk(tailored));
+    const res = await call({ entries: [entry], targetKeywords: ['study sessions', 'customer service'] }, {}, { fetch });
+    expect(res.statusCode).toBe(200);
+    const sent = JSON.parse(JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts[0].text);
+    expect(sent.targetKeywords).toEqual(['study sessions', 'customer service']);
+    const [b1, b2] = res.json.entries[0].bullets;
+    expect(b1.flagged).toBe(false);
+    expect(b2.flagged).toBe(true);
+    expect(b2.flagNote).toMatch(/'customer service' from the job posting/);
+  });
+
+  it('rejects oversized keyword lists', async () => {
+    const res = await call({ entries: [entry], targetKeywords: Array(20).fill('excel') });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('the mock model also gets flagged when it adds a keyword', async () => {
+    const res = await call({ entries: [entry], targetKeywords: ['phlebotomy'] }, {}, { env: { ...ENV, GEMINI_MOCK: '1' } });
+    const notes = res.json.entries[0].bullets.map((b) => b.flagNote).join(' ');
+    expect(notes).toMatch(/'phlebotomy' from the job posting/);
+  });
+});

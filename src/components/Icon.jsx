@@ -33,6 +33,9 @@ const PATHS = {
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  target: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
+  layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
 };
 export default function Icon({ name, size = 18 }) {
   return (

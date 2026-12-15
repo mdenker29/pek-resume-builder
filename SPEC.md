@@ -190,6 +190,8 @@ The function `/api/draft` receives **only**:
 ```
 It never sees name, email, phone, address, links, organization, dates or location. The role title was approved by you (it gives better verb choices and doesn't identify anyone). The current/past flag is there to set the tense.
 
+**Tailoring for a job (Match a job):** when a member taps "Tailor bullets for this job", the request also carries up to 15 short keywords pulled from the job posting (e.g. "patient care", "EMR"). The posting itself, its company name and the job title stay in the browser. Keywords are capped at 40 characters each and limited to letters, numbers and simple punctuation, and the prompt says they are not facts: any keyword in a bullet that the member's own words don't support is flagged by code (`flagTargetKeywords`), not only by the model.
+
 ### 6.2 System prompt (draft)
 
 > **Current version lives in `api/_lib/prompt.js`.** Updated per the owner: a strong verb first, always (with a verb bank), and "make it as impressive as the truth allows": embellish the wording, never the facts. Every stretch beyond what the member wrote is flagged for them to approve or edit. Numbers, titles, awards and results are still never invented.

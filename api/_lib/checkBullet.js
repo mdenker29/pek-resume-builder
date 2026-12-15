@@ -110,3 +110,26 @@ export function checkEntryBullets(bullets, source) {
     };
   });
 }
+
+/**
+ * Tailoring check: a job-posting keyword in a bullet must come from what the member wrote. If a bullet uses a
+ * keyword none of whose words appear (as a stem) in their description, it's flagged so they confirm it's true.
+ */
+export function flagTargetKeywords(bullets, source, keywords) {
+  if (!keywords?.length) return bullets;
+  const root = (w) => w.toLowerCase().replace(/(ations?|ing|ed|es|s|er|ment)$/, '').slice(0, 6);
+  const srcRoots = new Set((source ?? '').toLowerCase().match(/[a-z0-9+#]+/g)?.map(root) ?? []);
+  return bullets.map((b) => {
+    const text = b.text.toLowerCase();
+    const added = keywords.filter((k) => {
+      const kw = k.toLowerCase();
+      if (!new RegExp(`(^|[^a-z0-9])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text)) return false;
+      const parts = kw.match(/[a-z0-9+#]+/g) ?? [];
+      return !parts.some((p) => p.length > 2 && srcRoots.has(root(p)));
+    });
+    if (!added.length) return b;
+    const notes = added.map((k) => `added '${k}' from the job posting; keep it only if you really did this`);
+    const fresh = notes.filter((n) => !b.flagNote.toLowerCase().includes(`'${n.match(/'([^']+)'/)[1].toLowerCase()}'`));
+    return { ...b, flagged: true, flagNote: [b.flagNote, ...fresh].filter(Boolean).join(' · ') };
+  });
+}

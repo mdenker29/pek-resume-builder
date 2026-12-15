@@ -59,6 +59,7 @@ export default function Review() {
         </div>
       ) : (
         <div className="draft-cards">
+          <h2 className="visually-hidden">Waiting for review</h2>
           {withDrafts.map((e) => <DraftCard key={e.id} entry={e} draft={resume.drafts?.[e.id]} onRedo={redo} busy={busy === e.id} />)}
         </div>
       )}

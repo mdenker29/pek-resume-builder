@@ -41,7 +41,8 @@ export function pendingStats(r) {
 }
 
 /** Stores the server's results as drafts (replacing older pending drafts for those entries). */
-export function applyDraftResult(r, results) {
+/** meta.target: { label, keywords } when drafted for a job posting, so Redo keeps tailoring for it. */
+export function applyDraftResult(r, results, meta = {}) {
   r.drafts = r.drafts ?? {};
   for (const res of results) {
     const entry = findEntry(r, res.id);
@@ -53,6 +54,7 @@ export function applyDraftResult(r, results) {
         .filter((b) => !already.has(norm(b.text))) // don't re-suggest something already on the resume
         .map((b) => ({ id: newId('d'), text: b.text, flagged: !!b.flagged, flagNote: b.flagNote ?? '', styleNotes: b.styleNotes ?? [] })),
       questions: (res.followUpQuestions ?? []).map((q) => ({ id: newId('q'), q })),
+      ...(meta.target?.keywords?.length ? { target: meta.target } : {}),
     };
   }
 }
@@ -68,6 +70,19 @@ export function approveDraft(r, entryId, draftId, editedText) {
   if (!b) return;
   const text = (editedText ?? b.text).trim();
   if (text) findEntry(r, entryId).bullets.push({ id: newId('b'), text, source: editedText != null && editedText.trim() !== b.text ? 'ai-edited' : 'ai-approved' });
+  d.bullets = d.bullets.filter((x) => x.id !== draftId);
+  cleanup(r, entryId);
+}
+
+/** Swap: the draft takes the place of an existing bullet (same position on the resume). */
+export function swapDraft(r, entryId, draftId, bulletId) {
+  const d = r.drafts?.[entryId];
+  const b = d?.bullets.find((x) => x.id === draftId);
+  const entry = findEntry(r, entryId);
+  const old = entry?.bullets.find((x) => x.id === bulletId);
+  if (!b || !old) return;
+  old.text = b.text.trim();
+  old.source = 'ai-approved';
   d.bullets = d.bullets.filter((x) => x.id !== draftId);
   cleanup(r, entryId);
 }

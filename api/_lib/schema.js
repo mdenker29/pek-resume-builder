@@ -1,7 +1,7 @@
 // Request and response shapes for /api/draft, validated with zod (a small schema-checking library).
 import { z } from 'zod';
 
-export const LIMITS = { entries: 15, description: 1200, role: 120, followUps: 4, followUpText: 300, bodyBytes: 32_000 };
+export const LIMITS = { entries: 15, description: 1200, role: 120, followUps: 4, followUpText: 300, keywords: 15, keyword: 40, bodyBytes: 32_000 };
 
 // Only these fields are accepted; zod drops anything else (names, emails, organizations never get through).
 export const RequestSchema = z.object({
@@ -15,6 +15,8 @@ export const RequestSchema = z.object({
       a: z.string().max(LIMITS.followUpText),
     })).max(LIMITS.followUps).default([]),
   })).min(1).max(LIMITS.entries),
+  // Words from a job posting the member is tailoring for (optional). Only the keywords, never the posting itself.
+  targetKeywords: z.array(z.string().trim().min(1).max(LIMITS.keyword).regex(/^[\w &/+#.'’-]+$/)).max(LIMITS.keywords).optional(),
   passcode: z.string().max(100).optional(),
 });
 

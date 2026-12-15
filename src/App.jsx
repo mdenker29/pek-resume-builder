@@ -12,6 +12,8 @@ import Build from './screens/Build.jsx';
 import Skills from './screens/Skills.jsx';
 import Review from './screens/Review.jsx';
 import Import from './screens/Import.jsx';
+import Match from './screens/Match.jsx';
+import Versions from './screens/Versions.jsx';
 import { lazy, Suspense } from 'react';
 
 // Dev-only full-size render for PDF tests; import.meta.env.DEV is false in production, so this is dropped.
@@ -46,6 +48,8 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/template" element={<PickTemplate />} />
           <Route path="/import" element={<Import />} />
+          <Route path="/versions" element={<Versions />} />
+          <Route path="/match" element={<Guard need="info"><Match /></Guard>} />
           <Route path="/info" element={<Guard><Info /></Guard>} />
           <Route path="/choice" element={<Guard need="info"><Choice /></Guard>} />
           <Route path="/blank" element={<Guard need="info"><Download mode="blank" /></Guard>} />

@@ -13,7 +13,7 @@ const UPGRADES = [
 ];
 const FALLBACK = ['Supported', 'Delivered', 'Contributed', 'Managed'];
 
-export function mockDraft(entries) {
+export function mockDraft(entries, targetKeywords = []) {
   return {
     entries: entries.map((e) => {
       const facts = [e.description, ...e.followUps.map((f) => f.a)].join('. ');
@@ -32,6 +32,9 @@ export function mockDraft(entries) {
         bullets[0].flagged = true;
         bullets[0].flagNote = "added 'led' — you said you organized it; ok?";
       }
+      // Tailoring, over-eager on purpose: works in a posting keyword the member never mentioned (the server flags it)
+      const unsupported = targetKeywords.find((k) => !facts.toLowerCase().includes(k.toLowerCase()));
+      if (bullets[1] && unsupported) bullets[1].text = `${bullets[1].text} with a focus on ${unsupported}`;
       const hasNumber = /\d/.test(facts) || /\b(twelve|twenty|dozen|hundred)\b/i.test(facts);
       return {
         id: e.id,

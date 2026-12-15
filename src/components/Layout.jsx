@@ -21,6 +21,11 @@ const NAV = [
   { path: '/download', label: 'Download', icon: 'download', needs: 'info' },
 ];
 
+const TOOLS = [
+  { path: '/match', label: 'Match a job', icon: 'target', needs: 'info' },
+  { path: '/versions', label: 'Versions', icon: 'layers' },
+];
+
 // Routes that show the right-hand live preview panel
 const PREVIEW_ROUTES = { '/info': 'blank', '/choice': 'blank', '/build': 'full', '/review': 'full', '/skills': 'full' };
 
@@ -30,7 +35,7 @@ const isTextTarget = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SE
 export default function Layout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { resume, saveStatus, undo, redo, canUndo, canRedo } = useResume();
+  const { resume, saveStatus, undo, redo, canUndo, canRedo, versions, activeVersion, switchVersion } = useResume();
   const toast = useToast();
   const { items, infoValid } = checklist(resume);
   const { score, label, tips } = resumeScore(resume);
@@ -73,6 +78,17 @@ export default function Layout() {
           <span>PEK Resume Builder</span>
         </Link>
 
+        <div className="version-switch">
+          <label htmlFor="version-select"><Icon name="layers" size={14} /> Version</label>
+          <div className="vs-row">
+            <select id="version-select" value={activeVersion.id}
+              onChange={(e) => { const v = versions.find((x) => x.id === e.target.value); if (switchVersion(e.target.value)) toast(`Opened “${v.name}”`, 'ok'); }}>
+              {versions.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+            </select>
+            <Link to="/versions" className="vs-manage">Manage</Link>
+          </div>
+        </div>
+
         <div className="score-card">
           <ScoreRing value={score} />
           <div className="score-text">
@@ -109,6 +125,23 @@ export default function Layout() {
               );
             })}
           </ol>
+          <p className="nav-group" id="tools-title">Tools</p>
+          <ul className="nav-list" aria-labelledby="tools-title">
+            {TOOLS.map((t) => (
+              <li key={t.path}>
+                {(!t.needs || infoValid) ? (
+                  <NavLink to={t.path} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                    <span className="nav-num tool" aria-hidden="true"><Icon name={t.icon} size={14} /></span><span>{t.label}</span>
+                  </NavLink>
+                ) : (
+                  <span className="nav-item locked" aria-disabled="true">
+                    <span className="nav-num tool" aria-hidden="true"><Icon name={t.icon} size={14} /></span><span>{t.label}</span>
+                    <span className="visually-hidden"> (finish contact & education first)</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <div className="sidebar-foot">

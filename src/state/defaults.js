@@ -39,6 +39,7 @@ export function emptyResume() {
     drafts: {},
     skills: { skills: '', awards: '', interests: '', activities: '' }, // kept as typed; split when rendering
     options: { showInterests: true }, // member's choice to include or leave out the Interests line
+    target: { title: '', company: '', posting: '' }, // the job this version is tailored for (Match a job); stays in the browser
     sectionTitles: {},
     sectionOrder: [],
     aiUsage: { date: '', calls: 0 },

@@ -1,6 +1,7 @@
 // App-wide resume state. `update(fn)` gets a copy to change, so components never mutate shared state.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { loadResume, saveResume } from './storage.js';
+import * as V from './versions.js';
 
 const ResumeContext = createContext(null);
 const SAVE_DELAY_MS = 300;
@@ -11,8 +12,9 @@ const isTyping = () => {
   return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA)$/.test(el.tagName));
 };
 
-export function ResumeProvider({ children, initial }) {
+export function ResumeProvider({ children, initial, initialVersions }) {
   const [resume, setResume] = useState(() => initial ?? loadResume());
+  const [versionIndex, setVersionIndex] = useState(() => initialVersions ?? V.loadIndex());
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving' | 'error'
   const latest = useRef(resume);
   const timer = useRef(null);
@@ -23,6 +25,7 @@ export function ResumeProvider({ children, initial }) {
   const lastPush = useRef(0);
   const lastTyping = useRef(false);
   const travelling = useRef(false);
+  const touched = useRef(false); // the open version changed since it was opened (for "last edited")
   const [, setHistoryTick] = useState(0);
 
   const flush = useCallback(() => {
@@ -34,6 +37,7 @@ export function ResumeProvider({ children, initial }) {
   useEffect(() => {
     if (prev.current !== resume) {
       if (!travelling.current) {
+        touched.current = true;
         const now = Date.now();
         const typing = isTyping();
         // Clicks (add, delete, approve…) are always their own step; a burst of typing in one field is one step.
@@ -96,11 +100,60 @@ export function ResumeProvider({ children, initial }) {
     setHistoryTick((t) => t + 1);
     return true;
   }, []);
+  // ----- versions -----
+  const persistIndex = useCallback((index) => { setVersionIndex(index); V.saveIndex(index); }, []);
+
+  /** Loads another resume without an undo step: undo never jumps between versions. */
+  const loadFresh = useCallback((next) => {
+    clearTimeout(timer.current);
+    timer.current = null;
+    saveResume(next); // written now, together with the version list, so closing the tab can't mix them up
+    past.current = []; future.current = [];
+    travelling.current = true;
+    lastPush.current = 0;
+    latest.current = next;
+    setResume(next);
+    setHistoryTick((t) => t + 1);
+  }, []);
+
+  const stamp = (index) => ({ ...index, items: index.items.map((i) => (i.id === index.activeId && touched.current ? { ...i, updatedAt: new Date().toISOString() } : i)) });
+
+  const switchVersion = useCallback((id) => {
+    const res = V.switchTo(stamp(versionIndex), latest.current, id);
+    if (!res) return false;
+    touched.current = false;
+    persistIndex(res.index);
+    loadFresh(res.resume ?? latest.current);
+    return true;
+  }, [versionIndex, persistIndex, loadFresh]);
+
+  const createVersion = useCallback((name, sourceId) => {
+    const source = !sourceId || sourceId === versionIndex.activeId ? latest.current : versionIndex.items.find((i) => i.id === sourceId)?.data;
+    if (!source) return null;
+    const res = V.create(stamp(versionIndex), latest.current, name, source);
+    if (!res) return null;
+    touched.current = false;
+    persistIndex(res.index);
+    loadFresh(res.resume);
+    return res.index.activeId;
+  }, [versionIndex, persistIndex, loadFresh]);
+
+  const renameVersion = useCallback((id, name) => persistIndex(V.rename(versionIndex, id, name)), [versionIndex, persistIndex]);
+  const deleteVersion = useCallback((id) => persistIndex(V.remove(versionIndex, id)), [versionIndex, persistIndex]);
+
+  // Every version with its resume (the open one is the live resume), for the switcher and the Versions page
+  const versions = versionIndex.items.map((i) => ({
+    id: i.id, name: i.name, createdAt: i.createdAt, updatedAt: i.id === versionIndex.activeId && touched.current ? null : i.updatedAt,
+    active: i.id === versionIndex.activeId, resume: i.id === versionIndex.activeId ? resume : i.data,
+  }));
+  const activeVersion = versions.find((v) => v.active);
+
   const canUndo = past.current.length > 0;
   const canRedo = future.current.length > 0;
 
   return (
-    <ResumeContext.Provider value={{ resume, update, saveStatus, replace: setResume, undo, redo, canUndo, canRedo }}>
+    <ResumeContext.Provider value={{ resume, update, saveStatus, replace: setResume, undo, redo, canUndo, canRedo,
+      versions, activeVersion, switchVersion, createVersion, renameVersion, deleteVersion }}>
       {children}
     </ResumeContext.Provider>
   );

@@ -14,7 +14,8 @@ export function backupFileName(fullName) {
 }
 
 export default function MoreMenu() {
-  const { resume, replace } = useResume();
+  const { resume, replace, versions, activeVersion } = useResume();
+  const several = versions.length > 1;
   const toast = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -65,14 +66,14 @@ export default function MoreMenu() {
             <Icon name="file" size={16} /><span><strong>Import a resume</strong><small>Start from a PDF or Word file you already have.</small></span>
           </button>
           <button type="button" onClick={saveBackup}>
-            <Icon name="save" size={16} /><span><strong>Save a backup file</strong><small>Keep a copy, or move your resume to another computer.</small></span>
+            <Icon name="save" size={16} /><span><strong>Save a backup file</strong><small>{several ? 'A copy of the open version, to keep or move to another computer.' : 'Keep a copy, or move your resume to another computer.'}</small></span>
           </button>
           <button type="button" onClick={() => { setOpen(false); file.current?.click(); }}>
             <Icon name="upload" size={16} /><span><strong>Load a backup file</strong><small>Pick up where you left off on this browser.</small></span>
           </button>
           <hr />
           <button type="button" className="danger" onClick={() => { setOpen(false); setConfirm({ kind: 'reset' }); }}>
-            <Icon name="trash" size={16} /><span><strong>Start over</strong><small>Erase everything saved in this browser.</small></span>
+            <Icon name="trash" size={16} /><span><strong>Start over</strong><small>{several ? `Erase the open version, “${activeVersion.name}”.` : 'Erase everything saved in this browser.'}</small></span>
           </button>
         </div>
       )}
@@ -80,7 +81,7 @@ export default function MoreMenu() {
       {confirm?.kind === 'reset' && (
         <ConfirmDialog title="Start over?" confirmLabel="Erase and start over" danger onCancel={() => setConfirm(null)}
           onConfirm={() => { setConfirm(null); replace(emptyResume()); navigate('/template'); toast('Started over'); }}>
-          <p>This erases your resume from this browser. Save a backup file first if you might want it back. (You can also press Undo right after.)</p>
+          <p>{several ? <>This erases <strong>{activeVersion.name}</strong> and starts it fresh. Your other versions stay.</> : 'This erases your resume from this browser.'} Save a backup file first if you might want it back. (You can also press Undo right after.)</p>
         </ConfirmDialog>
       )}
       {confirm?.kind === 'load' && (

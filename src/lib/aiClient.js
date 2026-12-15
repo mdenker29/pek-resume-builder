@@ -20,13 +20,13 @@ export const getPasscode = () => { try { return localStorage.getItem(PASSCODE_KE
 export const setPasscode = (p) => { try { localStorage.setItem(PASSCODE_KEY, p); } catch { /* ignore */ } };
 
 /** entries: array from toRequestEntry(). Resolves to [{ id, bullets, followUpQuestions }]. */
-export async function requestDraft(entries, { fetchImpl = fetch } = {}) {
+export async function requestDraft(entries, { fetchImpl = fetch, targetKeywords } = {}) {
   let res;
   try {
     res = await fetchImpl('/api/draft', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ entries, ...(getPasscode() ? { passcode: getPasscode() } : {}) }),
+      body: JSON.stringify({ entries, ...(targetKeywords?.length ? { targetKeywords: targetKeywords.slice(0, 15) } : {}), ...(getPasscode() ? { passcode: getPasscode() } : {}) }),
     });
   } catch {
     throw new AiError('network');

@@ -24,7 +24,7 @@ export function classify429(body) {
   return { kind: daily ? 'daily' : 'busy', retryAfterSec };
 }
 
-export async function callGemini({ entries, apiKey, model = DEFAULT_MODEL, fetchImpl = fetch, timeoutMs = 25_000 }) {
+export async function callGemini({ entries, targetKeywords, apiKey, model = DEFAULT_MODEL, fetchImpl = fetch, timeoutMs = 25_000 }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res;
@@ -35,7 +35,7 @@ export async function callGemini({ entries, apiKey, model = DEFAULT_MODEL, fetch
       signal: controller.signal,
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: buildUserPrompt(entries) }] }],
+        contents: [{ role: 'user', parts: [{ text: buildUserPrompt(entries, targetKeywords) }] }],
         generationConfig: {
           temperature: 0.4,
           responseMimeType: 'application/json',

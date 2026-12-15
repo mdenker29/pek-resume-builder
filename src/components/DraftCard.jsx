@@ -1,14 +1,15 @@
 // One entry's AI drafts: Approve / Edit / Reject per bullet, flags with notes, inline follow-up questions.
 import { useState } from 'react';
 import { useResume } from '../state/store.jsx';
-import { approveDraft, rejectDraft, answerQuestion, dismissQuestion } from '../state/drafts.js';
+import { approveDraft, rejectDraft, swapDraft, answerQuestion, dismissQuestion } from '../state/drafts.js';
 import { useToast } from './Toast.jsx';
 import Icon from './Icon.jsx';
 
-function DraftBullet({ entryId, draft, index }) {
+function DraftBullet({ entryId, draft, index, existing }) {
   const { update } = useResume();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
+  const [swapping, setSwapping] = useState(false);
   const [text, setText] = useState(draft.text);
   const id = `draft-${draft.id}`;
   const save = () => { update((r) => approveDraft(r, entryId, draft.id, text)); toast('Edited bullet added to your resume'); };
@@ -31,6 +32,20 @@ function DraftBullet({ entryId, draft, index }) {
         {draft.styleNotes?.length > 0 && (
           <p className="draft-style"><Icon name="alert" size={14} /><span>{draft.styleNotes.join(' · ')}</span></p>
         )}
+        {swapping && (
+          <div className="swap-pick">
+            <p className="small"><strong>Replace which bullet?</strong> The new one takes its place.</p>
+            <ul>
+              {existing.map((b) => (
+                <li key={b.id}>
+                  <button type="button" className="swap-option" onClick={() => { update((r) => swapDraft(r, entryId, draft.id, b.id)); toast('Bullet swapped in', 'ok'); }}>
+                    <Icon name="swap" size={14} /><span>{b.text}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="draft-actions">
         {editing ? (
@@ -47,6 +62,12 @@ function DraftBullet({ entryId, draft, index }) {
             <button type="button" className="btn btn-secondary btn-sm" aria-label={`Edit bullet ${index + 1}`} onClick={() => setEditing(true)}>
               <Icon name="edit" size={16} /> Edit
             </button>
+            {existing.length > 0 && (
+              <button type="button" className="btn btn-secondary btn-sm" aria-label={`Swap bullet ${index + 1} in for one already on your resume`} aria-expanded={swapping}
+                onClick={() => setSwapping((v) => !v)}>
+                <Icon name="swap" size={16} /> Swap
+              </button>
+            )}
             <button type="button" className="btn btn-reject btn-sm" aria-label={`Reject bullet ${index + 1}`}
               onClick={() => { update((r) => rejectDraft(r, entryId, draft.id)); toast('Suggestion removed', 'neutral'); }}>
               <Icon name="x" size={16} /> Reject
@@ -91,6 +112,7 @@ export default function DraftCard({ entry, draft, onRedo, busy }) {
         <div className="dch-text">
           <h3 id={`dc-${entry.id}`}>{entry.organization || 'Untitled entry'}</h3>
           <p className="muted small">{entry.role}</p>
+          {draft?.target?.label && <p className="tailored-tag"><Icon name="target" size={13} /> Tailored for {draft.target.label}</p>}
         </div>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => onRedo(entry)} disabled={busy}>
           <Icon name="refresh" size={16} /> {busy ? 'Redrafting…' : 'Redo this entry'}
@@ -101,7 +123,7 @@ export default function DraftCard({ entry, draft, onRedo, busy }) {
 
       {!busy && draft?.bullets.length > 0 && (
         <ol className="draft-list">
-          {draft.bullets.map((d, i) => <DraftBullet key={d.id} entryId={entry.id} draft={d} index={i} />)}
+          {draft.bullets.map((d, i) => <DraftBullet key={d.id} entryId={entry.id} draft={d} index={i} existing={approved} />)}
         </ol>
       )}
       {!busy && draft?.questions.length > 0 && (

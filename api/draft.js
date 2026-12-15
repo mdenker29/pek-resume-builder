@@ -1,10 +1,11 @@
 // POST /api/draft — the only place the Gemini key is used (Vercel serverless function).
-// Receives ONLY: entry id, role title, current/past flag, the member's description, follow-up answers.
+// Receives ONLY: entry id, role title, current/past flag, the member's description, follow-up answers,
+// and optionally keywords from a job posting they're tailoring for.
 // Never receives or logs names, contact info, organizations, dates or locations. Stores nothing.
 import { timingSafeEqual } from 'node:crypto';
 import { RequestSchema, parseModelOutput, LIMITS } from './_lib/schema.js';
 import { callGemini, GeminiError, DEFAULT_MODEL } from './_lib/gemini.js';
-import { checkEntryBullets } from './_lib/checkBullet.js';
+import { checkEntryBullets, flagTargetKeywords } from './_lib/checkBullet.js';
 import { hit } from './_lib/rateLimit.js';
 import { mockDraft } from './_lib/mock.js';
 
@@ -94,7 +95,7 @@ export default async function handler(req, res, deps = {}) {
   let parsed = null;
   for (let attempt = 1; attempt <= 2 && !parsed; attempt++) {
     try {
-      const text = mock ? JSON.stringify(mockDraft(entries)) : await callGemini({ entries, apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || DEFAULT_MODEL, fetchImpl });
+      const text = mock ? JSON.stringify(mockDraft(entries, input.targetKeywords)) : await callGemini({ entries, targetKeywords: input.targetKeywords, apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || DEFAULT_MODEL, fetchImpl });
       parsed = parseModelOutput(text, ids);
     } catch (e) {
       if (e instanceof GeminiError) {
@@ -116,7 +117,8 @@ export default async function handler(req, res, deps = {}) {
   const result = parsed.entries.map((out) => {
     const src = byId.get(out.id);
     const source = [src.role, src.description, ...src.followUps.map((f) => `${f.q} ${f.a}`)].join('\n');
-    return { id: out.id, bullets: checkEntryBullets(out.bullets.slice(0, 4), source), followUpQuestions: out.followUpQuestions.slice(0, 2) };
+    const bullets = flagTargetKeywords(checkEntryBullets(out.bullets.slice(0, 4), source), source, input.targetKeywords);
+    return { id: out.id, bullets, followUpQuestions: out.followUpQuestions.slice(0, 2) };
   });
   return done(200, { entries: result }, { entries: ids.length, mode: mock ? 'mock' : 'live' });
 }
