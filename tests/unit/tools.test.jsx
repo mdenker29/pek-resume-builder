@@ -276,3 +276,33 @@ describe('versions: in the app', () => {
     expect(api.versions.map((v) => v.name)).toEqual(['Main resume', 'Coaching jobs']);
   });
 });
+
+describe('New resume / reset', () => {
+  it('starts a new resume as its own version, keeping contact info, and the old one stays', async () => {
+    const { default: Layout } = await import('../../src/components/Layout.jsx');
+    const { Routes, Route } = await import('react-router-dom');
+    render(
+      <MemoryRouter initialEntries={['/build']}><ResumeProvider initial={filled()}><ToastProvider>
+        <Routes><Route element={<Layout />}><Route path="*" element={<div />} /></Route></Routes><Spy />
+      </ToastProvider></ResumeProvider></MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'New resume or reset' }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Research labs' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start new resume' }));
+    expect(api.activeVersion.name).toBe('Research labs');
+    expect(api.resume.entries).toEqual([]);
+    expect(api.resume.contact.fullName).toBe('Sam Lee'); // kept by default
+    expect(api.resume.education[0].school).toBe('U of M');
+    expect(api.versions.find((v) => v.name === 'Main resume').resume.entries).toHaveLength(2);
+
+    // Reset the open one, without keeping info, then undo
+    fireEvent.click(screen.getByRole('button', { name: 'New resume or reset' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Reset “Research labs”/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /keep my contact info/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Erase and start over' }));
+    expect(api.resume.contact.fullName).toBe('');
+    expect(api.versions).toHaveLength(2); // reset doesn't add or remove versions
+    act(() => { api.undo(); });
+    expect(api.resume.contact.fullName).toBe('Sam Lee');
+  });
+});

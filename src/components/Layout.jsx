@@ -9,6 +9,7 @@ import { usePreview } from './PreviewModal.jsx';
 import { pendingStats } from '../state/drafts.js';
 import { useToast } from './Toast.jsx';
 import MoreMenu from './MoreMenu.jsx';
+import NewResumeDialog from './NewResumeDialog.jsx';
 import ScoreRing from './ScoreRing.jsx';
 
 const NAV = [
@@ -40,6 +41,7 @@ export default function Layout() {
   const { items, infoValid } = checklist(resume);
   const { score, label, tips } = resumeScore(resume);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
   const { openPreview } = usePreview();
   const stats = pendingStats(resume);
   const reviewCount = stats.pending + stats.questions;
@@ -71,6 +73,7 @@ export default function Layout() {
 
   return (
     <div className="shell">
+      {newOpen && <NewResumeDialog initial={newOpen === 'reset' ? 'reset' : 'new'} onClose={() => setNewOpen(false)} />}
       <a className="skip-link" href="#main">Skip to content</a>
       <aside className="sidebar" aria-label="Resume builder">
         <Link to="/" className="brand">
@@ -165,6 +168,9 @@ export default function Layout() {
               <button type="button" className="icon-btn" onClick={doUndo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
               <button type="button" className="icon-btn" onClick={doRedo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="redo" /></button>
             </div>
+            <button type="button" className="btn btn-secondary btn-sm" aria-label="New resume or reset" title="Start a new resume or reset this one" onClick={() => setNewOpen(true)}>
+              <Icon name="plus" size={16} /><span className="hide-sm">New</span>
+            </button>
             <button type="button" className="btn btn-secondary btn-sm" aria-label="Compare templates" title="Compare templates" onClick={() => openPreview({ tab: 'templates' })}>
               <Icon name="layout" size={16} /><span className="hide-sm">Templates</span>
             </button>
@@ -176,7 +182,7 @@ export default function Layout() {
               onClick={() => navigate(`${downloadPath}?print=1`)}>
               <Icon name="download" size={16} /><span className="hide-xs">Download PDF</span>
             </button>
-            <MoreMenu />
+            <MoreMenu onNewResume={(mode) => setNewOpen(mode)} />
           </div>
         </header>
 

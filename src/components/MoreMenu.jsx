@@ -13,7 +13,7 @@ export function backupFileName(fullName) {
   return `${safe || 'My'}_Resume_backup.json`;
 }
 
-export default function MoreMenu() {
+export default function MoreMenu({ onNewResume }) {
   const { resume, replace, versions, activeVersion } = useResume();
   const several = versions.length > 1;
   const toast = useToast();
@@ -72,7 +72,10 @@ export default function MoreMenu() {
             <Icon name="upload" size={16} /><span><strong>Load a backup file</strong><small>Pick up where you left off on this browser.</small></span>
           </button>
           <hr />
-          <button type="button" className="danger" onClick={() => { setOpen(false); setConfirm({ kind: 'reset' }); }}>
+          <button type="button" onClick={() => { setOpen(false); onNewResume?.('new'); }}>
+            <Icon name="plus" size={16} /><span><strong>New resume</strong><small>Start fresh. The current one is kept as a version.</small></span>
+          </button>
+          <button type="button" className="danger" onClick={() => { setOpen(false); onNewResume ? onNewResume('reset') : setConfirm({ kind: 'reset' }); }}>
             <Icon name="trash" size={16} /><span><strong>Start over</strong><small>{several ? `Erase the open version, “${activeVersion.name}”.` : 'Erase everything saved in this browser.'}</small></span>
           </button>
         </div>

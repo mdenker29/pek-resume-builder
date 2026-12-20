@@ -21,6 +21,7 @@ Pick one of three templates, fill in your info, then download a blank template, 
 
 - **Resume score (0–100)** in the sidebar, with the single most useful next fix. It's plain rules, no AI: completeness, plus bullet quality (weak openers, "I/my", long bullets, missing numbers, entries with only one bullet). "How to improve" in the live preview lists the top fixes, each linking to the right step.
 - **Top bar on every step:** save status, **Undo / Redo** (also Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z; inside a text field those keys keep the field's own undo), Compare templates, Preview, and **Download PDF**.
+- **New resume** (top bar): start a fresh resume, kept as its own version so the current one is never lost (optionally keeping your contact info, education and template), or reset the open resume, with Undo right after.
 - **More menu:** save a **backup file** (`First_Last_Resume_backup.json`) to keep a copy or move to another computer, load one back in, or **Start over**. Loading or starting over asks first and can be undone.
 - **Experience:** Expand all / Collapse all, **Duplicate** an entry, delete with an **Undo** button in the notification, and bullet boxes that grow as you type.
 - **Review:** **Approve all unflagged** in one click. Flagged suggestions still need you to read the note.

@@ -127,8 +127,10 @@ export function ResumeProvider({ children, initial, initialVersions }) {
     return true;
   }, [versionIndex, persistIndex, loadFresh]);
 
+  /** source: a version id (default: the open one), or a resume object to start from (e.g. a blank one). */
   const createVersion = useCallback((name, sourceId) => {
-    const source = !sourceId || sourceId === versionIndex.activeId ? latest.current : versionIndex.items.find((i) => i.id === sourceId)?.data;
+    const source = sourceId && typeof sourceId === 'object' ? sourceId
+      : !sourceId || sourceId === versionIndex.activeId ? latest.current : versionIndex.items.find((i) => i.id === sourceId)?.data;
     if (!source) return null;
     const res = V.create(stamp(versionIndex), latest.current, name, source);
     if (!res) return null;

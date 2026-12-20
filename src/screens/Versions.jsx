@@ -11,6 +11,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ScoreRing from '../components/ScoreRing.jsx';
 import Icon from '../components/Icon.jsx';
+import { blankResume } from '../components/NewResumeDialog.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 const when = (iso) => {
@@ -86,12 +87,15 @@ export default function Versions() {
   const open = (v) => { if (switchVersion(v.id)) toast(`Opened “${v.name}”`, 'ok'); };
   const create = (e) => {
     e.preventDefault();
+    const blank = source === 'blank';
     const src = versions.find((v) => v.id === source) ?? activeVersion;
-    const id = createVersion(newName || `${src.name} copy`, src.id);
+    // A blank resume keeps the open version's contact info and education, so members don't retype them
+    const id = blank ? createVersion(newName || 'New resume', blankResume(activeVersion.resume, true)) : createVersion(newName || `${src.name} copy`, src.id);
     if (!id) { toast('You have the most versions this browser can keep. Delete one first.', 'warn'); return; }
     setNewName('');
     setSource(id);
     toast('New version created and opened', 'ok');
+    if (blank) navigate('/info');
   };
 
   return (
@@ -111,6 +115,7 @@ export default function Versions() {
             <label htmlFor="nv-src">Start from</label>
             <select id="nv-src" value={source} onChange={(e) => setSource(e.target.value)}>
               {versions.map((v) => <option key={v.id} value={v.id}>{v.name}{v.active ? ' (open now)' : ''}</option>)}
+              <option value="blank">A blank resume (keeps your contact info)</option>
             </select>
           </div>
           <button type="submit" className="btn btn-primary" disabled={full}><Icon name="plus" size={16} /> Create and open</button>
